@@ -1,3 +1,7 @@
+<PlayerButton>:
+    # Garde la couleur de fond du bouton meme quand il est desactive
+    md_bg_color_disabled: self.md_bg_color
+
 <ScoreButton>:
     size_hint: None, None
     size: dp(30), dp(30)
@@ -25,7 +29,6 @@
             size_hint_y: None
             height: dp(41)
             md_bg_color: [0.3, 0.3, 0.3, 0.7]
-            md_bg_color_disabled: [0.2, 0.2, 0.2, 0.7]
             padding: dp(5), dp(3)
             spacing: dp(5)
             radius: [dp(8)]
@@ -113,7 +116,6 @@
             size_hint_y: None
             height: dp(41)
             md_bg_color: [0.3, 0.3, 0.3, 0.7]
-            md_bg_color_disabled: [0.2, 0.2, 0.2, 0.7]
             padding: dp(5), dp(3)
             spacing: dp(5)
             radius: [dp(8)]

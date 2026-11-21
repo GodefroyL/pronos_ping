@@ -60,14 +60,14 @@
             Spinner:
                 id: championnat
                 text: 'Champions de Montpellier'
-                values: ['Champions de Montpellier','Champions de Frankfort', 'China smash', 'WTT Finals']
+                values: ['Champions de Montpellier','Champions de Frankfort', 'China Smash', 'WTT Finals']
                 text_size: self.width - dp(30), None
                 halign: 'left'
                 valign: 'middle'
                 padding_x: dp(16)
                 background_normal: ''
                 background_color: [0,0,0,0]
-                on_text: self.root.maj_donnee
+                on_text: root.maj_donnee()
                 canvas.after:
                     Color:
                         rgba: 0.3, 0.3 ,0.3, 1
@@ -103,7 +103,7 @@
                 padding_x: dp(16)
                 background_normal: ''
                 background_color: [0,0,0,0]
-                on_text: self.root.maj_donnee
+                on_text: root.maj_donnee()
                 canvas.after:
                     Color:
                         rgba: 0.3, 0.3 ,0.3, 1

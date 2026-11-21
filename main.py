@@ -7,7 +7,8 @@ from kivymd.uix.button import MDIconButton
 from kivy.clock import Clock
 from kivymd.icon_definitions import md_icons
 
-from src.pronos_ping.matchs import Matchs
+from src.pronos_ping.accueil import Accueil
+from src.pronos_ping.classement import Classements
 
 
 DONNEES = {
@@ -32,14 +33,15 @@ class App(MDApp):
         self.titre = "Pronos Ping"
         self.historique = []
 
-        Builder.load_file("kv/matchs.kv")
         Builder.load_file("kv/accueil.kv")
+        Builder.load_file("kv/classements.kv")
         Builder.load_file("kv/parametres.kv")
         Builder.load_file("kv/regles.kv")
         Builder.load_file("kv/connexion.kv")
         Builder.load_file("kv/inscription.kv")
-        Builder.load_file("kv/classements.kv")
         Builder.load_file("kv/ligues.kv")
+        Builder.load_file("kv/matchs.kv")
+        Builder.load_file("kv/ligne_classement.kv")
 
         return Builder.load_file("kv/interface.kv")
 
@@ -55,47 +57,6 @@ class App(MDApp):
             self.root.current = self.historique.pop()
 
 
-
-class Accueil(MDScreen):
-    def on_enter(self):
-        Clock.schedule_once(self.maj_donnee,0.1)
-
-    def maj_donnee(self,dt=0):
-        championnat = self.ids.championnat.text
-        tour = self.ids.tour.text
-        sexe = self.ids.sexe.text
-        self.ids.matchs.clear_widgets()
-        if sexe == 'tous':
-            matchs = DONNEES[championnat][tour]['f']
-            for i in range(len(matchs)):
-                self.ids.matchs.add_widget(Matchs(
-                    joueur_1=matchs[i+1][0][0],
-                    joueur_2=matchs[i+1][1][0],
-                    pays_1=matchs[i+1][0][1],
-                    pays_2=matchs[i+1][1][1],
-                    nombre_de_sets=3,
-                    resultat=matchs[i+1][2]))
-            matchs = DONNEES[championnat][tour]['h']
-            for i in range(len(matchs)):
-                self.ids.matchs.add_widget(Matchs(
-                    joueur_1=matchs[i+1][0][0],
-                    joueur_2=matchs[i+1][1][0],
-                    pays_1=matchs[i+1][0][1],
-                    pays_2=matchs[i+1][1][1],
-                    nombre_de_sets=3,
-                    resultat=matchs[i+1][2]))
-        else:
-            matchs = DONNEES[championnat][tour][sexe]
-            for i in range(len(matchs)):
-                self.ids.matchs.add_widget(Matchs(
-                    joueur_1=matchs[i+1][0][0],
-                    joueur_2=matchs[i+1][1][0],
-                    pays_1=matchs[i+1][0][1],
-                    pays_2=matchs[i+1][1][1],
-                    nombre_de_sets=3,
-                    resultat=matchs[i+1][2]))
-
-
 class Parametres(MDScreen):
     pass
 
@@ -106,9 +67,6 @@ class Connexion(MDScreen):
     pass
 
 class Inscription(MDScreen):
-    pass
-
-class Classements(MDScreen):
     pass
 
 class Ligues(MDScreen):

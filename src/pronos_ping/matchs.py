@@ -42,8 +42,8 @@ class Matchs(MDBoxLayout):
     def charger_match(self):
         self.ids.nom_joueur_1.text = self.joueur_1
         self.ids.nom_joueur_2.text = self.joueur_2
-        self.ids.resultat_joueur_1.text = str(self.resultat[1])
-        self.ids.resultat_joueur_2.text = str(self.resultat[2])
+        self.ids.resultat_joueur_1.text = str(self.resultat.get('1'))
+        self.ids.resultat_joueur_2.text = str(self.resultat.get('2'))
         self.ids.drapeau_joueur_1.source = self.charger_drapeau(self.pays_1)
         self.ids.drapeau_joueur_2.source = self.charger_drapeau(self.pays_2)
         self.ids.photo_joueur_1.source = self.charger_photo(self.joueur_1)
