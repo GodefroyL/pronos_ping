@@ -16,23 +16,6 @@ from src.pronos_ping.accueil import Accueil
 from src.pronos_ping.classement import Classements
 
 
-DONNEES = {
-    'Champions de Montpellier': {
-        '1/4 finale': {
-            'f': {1: (('Wang Manyu', 'chine'),('Hina Hayata', 'japon'),{1:3,2:1,'etat': 'fini'}), 2: (('Wang Yidi','chine'), ('Chen Xingtong', 'chine'),{1:2,2:1,'etat': 'en cours'}), 3: (('Miwa Harimoto', 'japon'), ('Chen Yi', 'chine'),{1:0,2:0,'etat': 'prevu'}), 4: (('Mima Ito','japon'),('Sun Yingsha', 'chine'),{1:0,2:0,'etat': 'prevu'})},
-            'h': {1: (('Sora Matsushima', 'japon'),('Lin Yun-Ju', 'taipei_chinois'),{1:3,2:2,'etat': 'fini'}), 2: (('Tomokazu Harimoto', 'japon'), ('Jang Woojin', 'coree_du_sud'),{1:0,2:0,'etat': 'prevu'}), 3: (('Hugo Calderano', 'bresil'), ('Alexis Lebrun', 'france'),{1:0,2:0,'etat': 'prevu'}), 4: (('Felix Lebrun', 'france'),('Truls Möregårdh', 'suede'),{1:0,2:0,'etat': 'prevu'})}
-        }
-    }
-}
-DONNEES_1 = {
-    'Champions de Montpellier': {
-        '1/4 finale': {
-            'f': {1: (('Miwa Harimoto', 'japon'), ('Chen Yi', 'chine'))},
-            'h': {1: (('Felix Lebrun', 'france'),('Truls Möregårdh', 'suede'))}
-        }
-    }
-}
-
 class App(MDApp):
     def build(self):
         self.titre = "Pronos Ping"
@@ -53,7 +36,18 @@ class App(MDApp):
         return Builder.load_file("kv/interface.kv")
 
     def on_start(self):
-        self.synchroniser()
+        if config.mode_test():
+            # Développement sans API : on charge les données de donnee_test/ dans la base locale.
+            print("Mode test : données chargées depuis donnee_test/")
+            donnee.charger_donnees_test()
+            self._rafraichir()
+        else:
+            self.synchroniser()
+
+    def _rafraichir(self):
+        ecran = self.root.current_screen if self.root else None
+        if ecran is not None and hasattr(ecran, "rafraichir"):
+            ecran.rafraichir()
 
     def synchroniser(self):
         """Synchronise avec la base distante sans bloquer l'interface (thread), puis rafraîchit l'écran affiché."""
@@ -70,9 +64,7 @@ class App(MDApp):
     def _fin_synchro(self, erreur):
         if erreur:
             print(f"Synchronisation impossible : {erreur}")
-        ecran = self.root.current_screen if self.root else None
-        if ecran is not None and hasattr(ecran, "rafraichir"):
-            ecran.rafraichir()
+        self._rafraichir()
 
     def aller(self, page: str, direction: str = "left"):
         if self.root:

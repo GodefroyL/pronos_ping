@@ -152,11 +152,14 @@ def synchroniser() -> dict:
 
 # --- données de test (développement, sans API) --------------------------------------
 
-def charger_donnees_test(dossier: str = "donnee_test") -> None:
-    """Charge dans SQLite les anciens fichiers JSON de test (joueurs.json, matchs.json, utilisateurs.json)."""
+def charger_donnees_test(dossier: str | None = None) -> None:
+    """Charge dans SQLite les fichiers JSON de test (joueurs.json, matchs.json, utilisateurs.json, ligues.json).
+
+    Appelé au démarrage en mode test (config.mode_test()), au lieu de synchroniser() avec l'API.
+    """
 
     def lire(nom: str) -> list[dict]:
-        chemin = os.path.join(dossier, nom)
+        chemin = os.path.join(dossier or config.DOSSIER_DONNEES_TEST, nom)
         if not os.path.exists(chemin):
             return []
         with open(chemin, encoding="utf-8") as f:
@@ -165,7 +168,7 @@ def charger_donnees_test(dossier: str = "donnee_test") -> None:
     bdd.upsert_joueurs(lire("joueurs.json"))
     bdd.upsert_matchs([
         {
-            "id_match": m.get("id_match", i),
+            "id_match": m.get("id_match", m.get("id", i) + 1),  # les ids de matchs.json partent de 0, la BDD de 1
             "championnat": m["championnat"],
             "tour": m["tour"],
             "sexe": m.get("sexe"),
@@ -173,6 +176,7 @@ def charger_donnees_test(dossier: str = "donnee_test") -> None:
             "id_joueur_2": m["joueur_2"],
             "resultat": m.get("resultat"),
         }
-        for i, m in enumerate(lire("matchs.json"), start=1)
+        for i, m in enumerate(lire("matchs.json"))
     ])
     bdd.upsert_utilisateurs(lire("utilisateurs.json"))
+    bdd.remplacer_ligues(lire("ligues.json"))
