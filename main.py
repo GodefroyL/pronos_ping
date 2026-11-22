@@ -14,12 +14,14 @@ from src.pronos_ping import bdd, config, donnee
 from src.pronos_ping.api import ErreurAPI
 from src.pronos_ping.accueil import Accueil
 from src.pronos_ping.classement import Classements
+from src.pronos_ping.compte import Connexion, Inscription
 
 
 class App(MDApp):
     def build(self):
         self.titre = "Pronos Ping"
         self.historique = []
+        Window.softinput_mode = "below_target"  # le clavier ne masque pas les champs des formulaires
         # Base SQLite locale, dans le dossier de données privé de l'app.
         bdd.configurer(os.path.join(self.user_data_dir, config.NOM_BDD))
 
@@ -82,12 +84,6 @@ class Parametres(MDScreen):
     pass
 
 class Regles(MDScreen):
-    pass
-
-class Connexion(MDScreen):
-    pass
-
-class Inscription(MDScreen):
     pass
 
 class Ligues(MDScreen):

@@ -10,7 +10,7 @@ import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-from src.pronos_ping import api, bdd, config, donnee
+from src.pronos_ping import api, bdd, config, donnee, securite
 
 TOKEN = "abc123"
 
@@ -165,6 +165,36 @@ class TestSynchro(unittest.TestCase):
     def test_type_classement_inconnu(self):
         with self.assertRaises(ValueError):
             donnee.classement(type_classement="n'importe quoi")
+
+
+    def test_refuse_http_non_local(self):
+        config.API_URL = "http://exemple.org/api"
+        with self.assertRaises(api.ErreurAPI) as cm:
+            api.connexion("godefroy", "secret")
+        self.assertIn("HTTPS", str(cm.exception))
+        with self.assertRaises(api.ErreurAPI):
+            api._appeler("GET", "pronos/", token="abc")
+        config.API_URL = "https://exemple.org/api"
+        api._verifier_transport()  # HTTPS : accepté
+
+
+class TestSecurite(unittest.TestCase):
+    def test_mdp(self):
+        self.assertTrue(securite.verifier_mdp("court"))
+        self.assertTrue(securite.verifier_mdp("azertyuiop"))  # courant
+        self.assertTrue(securite.verifier_mdp("aaaaaaaaaaaa"))  # répétitif
+        self.assertTrue(securite.verifier_mdp("godefroy-2026", pseudo="Godefroy"))
+        self.assertTrue(securite.verifier_mdp("x" * 129))
+        self.assertEqual(securite.verifier_mdp("Raquette&filet-42"), [])
+        self.assertEqual(securite.verifier_mdp("  des espaces ok  "), [])
+
+    def test_inscription(self):
+        ok = ("godefroy", "g@example.org", "Raquette&filet-42", "Raquette&filet-42")
+        self.assertEqual(securite.verifier_inscription(*ok), [])
+        self.assertTrue(securite.verifier_inscription("go", ok[1], ok[2], ok[3]))
+        self.assertTrue(securite.verifier_inscription("a b c", ok[1], ok[2], ok[3]))
+        self.assertTrue(securite.verifier_inscription(ok[0], "pas-un-mail", ok[2], ok[3]))
+        self.assertTrue(securite.verifier_inscription(ok[0], ok[1], ok[2], "autre-chose-42"))
 
 
 if __name__ == "__main__":

@@ -14,7 +14,19 @@ La pagination DRF (`{"results": [...], "next": ...}`) est acceptée, mais pas n�
 | POST | `auth/connexion/` | `{identifiant, mdp}` (identifiant = pseudo ou mail) | `{token, utilisateur}` |
 
 `utilisateur` = `{id_utilisateur, pseudo, pays, mail, points_victoire, points_score}`.
-Le mot de passe est chiffré côté serveur (hash Django) et n'est jamais renvoyé. Erreurs : 400/401 avec `{"detail": "..."}`.
+Erreurs : 400/401 avec `{"detail": "..."}`.
+
+### Sécurité du mot de passe (à appliquer côté Django)
+
+- Hacher avec les hashers de Django (`make_password` / `User.set_password`, PBKDF2 par défaut, Argon2 si possible) :
+  jamais de stockage en clair ni de hachage maison. L'app n'envoie pas de hash : il équivaudrait au mot de passe.
+- Refaire la validation avec `AUTH_PASSWORD_VALIDATORS` (longueur min. 10, mots de passe courants, similarité avec pseudo/mail) ;
+  l'app applique les mêmes règles de base (`securite.py`) pour guider l'utilisateur, mais le serveur fait foi.
+- Servir l'API en HTTPS uniquement : l'app refuse d'envoyer mot de passe ou token en HTTP (hors `localhost`, `127.0.0.1`, `10.0.2.2`).
+- Même message d'erreur pour « pseudo inconnu » et « mauvais mot de passe » ; limiter les tentatives de connexion
+  (throttling DRF, par IP et par compte).
+- `mdp` ne doit apparaître dans aucun log ni aucune réponse.
+- Le token (`Token <token>`) est conservé dans la base locale de l'app (dossier privé) ; l'invalider à la déconnexion si besoin.
 
 ## Lecture
 

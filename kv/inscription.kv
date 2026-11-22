@@ -1,10 +1,98 @@
 <Inscription>:
-    id: inscription
     name: 'inscription'
     FitImage:
         source: 'images/fond_ecran.jpeg'
-    Button:
-        md_bg_color: 0,0,0,0
-        size_hint: (0.1,0.2)
-        text: 'Retour'
-        on_release: app.aller(page='accueil', direction='right')
+
+    ScrollView:
+        do_scroll_x: False
+        MDBoxLayout:
+            orientation: 'vertical'
+            adaptive_height: True
+            padding: dp(20)
+            spacing: dp(12)
+
+            MDBoxLayout:
+                size_hint_y: None
+                height: dp(48)
+                MDIconButton:
+                    icon: 'arrow-left'
+                    on_release: app.aller(page='connexion', direction='right')
+                MDLabel:
+                    text: 'Inscription'
+                    text_color: 1, 1, 1, 1
+                    theme_font_size: 'Custom'
+                    font_size: '20sp'
+
+            MDTextField:
+                id: pseudo
+                mode: 'filled'
+                multiline: False
+                MDTextFieldHintText:
+                    text: 'Pseudo'
+
+            MDTextField:
+                id: mail
+                mode: 'filled'
+                multiline: False
+                MDTextFieldHintText:
+                    text: 'Adresse mail'
+
+            BoxLayout:
+                orientation: 'horizontal'
+                size_hint_y: None
+                height: dp(40)
+                Label:
+                    size_hint_x: 0.3
+                    text: 'Pays :'
+                Spinner:
+                    id: pays
+                    text: 'france'
+                    values: ['france']
+                    background_normal: ''
+                    background_color: [0.3, 0.3, 0.3, 0.7]
+
+            MDTextField:
+                id: mdp
+                mode: 'filled'
+                password: True
+                multiline: False
+                on_text: root.maj_aide()
+                MDTextFieldHintText:
+                    text: 'Mot de passe'
+
+            MDLabel:
+                id: aide_mdp
+                text: 'Au moins 10 caractères.'
+                text_color: 1, 1, 1, 0.7
+                theme_font_size: 'Custom'
+                font_size: '12sp'
+                adaptive_height: True
+
+            MDTextField:
+                id: confirmation
+                mode: 'filled'
+                password: True
+                multiline: False
+                on_text_validate: root.valider()
+                MDTextFieldHintText:
+                    text: 'Confirmer le mot de passe'
+
+            MDButton:
+                style: 'text'
+                on_release: root.basculer_mdp()
+                MDButtonText:
+                    text: 'Afficher / masquer les mots de passe'
+
+            MDLabel:
+                id: erreur
+                text: ''
+                text_color: 1, 0.4, 0.4, 1
+                adaptive_height: True
+
+            MDButton:
+                id: bouton
+                style: 'filled'
+                pos_hint: {'center_x': 0.5}
+                on_release: root.valider()
+                MDButtonText:
+                    text: "Créer mon compte"
