@@ -6,6 +6,8 @@ from kivy.uix.behaviors import ButtonBehavior
 from kivymd.uix.anchorlayout import MDAnchorLayout
 from kivymd.uix.boxlayout import MDBoxLayout
 
+from src.pronos_ping.donnee import enregistrer_prono
+
 
 class PlayerButton(ButtonBehavior, MDBoxLayout):
     pass
@@ -24,8 +26,9 @@ Factory.register("ScoreButton", cls=ScoreButton)
 Factory.register("PlayerButton", cls=PlayerButton)
 
 class Matchs(MDBoxLayout):
-    def __init__(self, joueur_1, joueur_2, pays_1, pays_2, nombre_de_sets, resultat):
+    def __init__(self, joueur_1, joueur_2, pays_1, pays_2, nombre_de_sets, resultat, id_match=None, prono=None):
         super().__init__()
+        self.id_match = id_match
         self.joueur_1 = joueur_1
         self.joueur_2 = joueur_2
         self.pays_1 = pays_1
@@ -36,7 +39,29 @@ class Matchs(MDBoxLayout):
         self.resultat = resultat
         self.pari_possible = True if self.resultat.get('etat') =='prevu' else False        
         self.charger_match()
+        if prono:
+            self.charger_prono(prono)
         self.maj_bouton()
+
+
+    def charger_prono(self, prono):
+        """Affiche le pari déjà enregistré (base locale)."""
+        for joueur in (1, 2):
+            score = prono.get(f'score_joueur_{joueur}', 0)
+            self.ids[f'score_joueur_{joueur}'].text = str(score)
+            if score == self.nombre_de_sets:
+                self.parier_joueur[joueur] = True
+                self.ids[f'joueur_{joueur}'].md_bg_color = (0, 1, 0, 1)
+
+
+    def sauvegarder_pari(self):
+        """Enregistre le pari dans la base locale ; il sera envoyé à la prochaine synchronisation."""
+        if self.id_match is None or not self.pari_possible:
+            return
+        try:
+            enregistrer_prono(self.id_match, int(self.score(1)), int(self.score(2)))
+        except Exception as e:
+            print(f'Pari non enregistré : {e}')
 
 
     def charger_match(self):
@@ -96,6 +121,7 @@ class Matchs(MDBoxLayout):
         self.ids.score_joueur_2.text = str(score) if joueur == 2 else self.ids.score_joueur_2.text
 
         self.maj_bouton()
+        self.sauvegarder_pari()
 
 
     def parier(self, joueur):
@@ -126,6 +152,7 @@ class Matchs(MDBoxLayout):
             case _:
                 print('Joueur inconnu')
         self.fonction_parier = False
+        self.sauvegarder_pari()
 
 
     def charger_drapeau(self, pays='inconnu'):

@@ -7,6 +7,11 @@ from kivymd.uix.button import MDIconButton
 from kivy.clock import Clock
 from kivymd.icon_definitions import md_icons
 
+import os
+import threading
+
+from src.pronos_ping import bdd, config, donnee
+from src.pronos_ping.api import ErreurAPI
 from src.pronos_ping.accueil import Accueil
 from src.pronos_ping.classement import Classements
 
@@ -32,6 +37,8 @@ class App(MDApp):
     def build(self):
         self.titre = "Pronos Ping"
         self.historique = []
+        # Base SQLite locale, dans le dossier de données privé de l'app.
+        bdd.configurer(os.path.join(self.user_data_dir, config.NOM_BDD))
 
         Builder.load_file("kv/accueil.kv")
         Builder.load_file("kv/classements.kv")
@@ -44,6 +51,28 @@ class App(MDApp):
         Builder.load_file("kv/ligne_classement.kv")
 
         return Builder.load_file("kv/interface.kv")
+
+    def on_start(self):
+        self.synchroniser()
+
+    def synchroniser(self):
+        """Synchronise avec la base distante sans bloquer l'interface (thread), puis rafraîchit l'écran affiché."""
+        def tache():
+            try:
+                donnee.synchroniser()
+                erreur = None
+            except ErreurAPI as e:  # hors ligne ou erreur serveur : on garde les données locales
+                erreur = e
+            Clock.schedule_once(lambda dt: self._fin_synchro(erreur))
+
+        threading.Thread(target=tache, daemon=True).start()
+
+    def _fin_synchro(self, erreur):
+        if erreur:
+            print(f"Synchronisation impossible : {erreur}")
+        ecran = self.root.current_screen if self.root else None
+        if ecran is not None and hasattr(ecran, "rafraichir"):
+            ecran.rafraichir()
 
     def aller(self, page: str, direction: str = "left"):
         if self.root:
