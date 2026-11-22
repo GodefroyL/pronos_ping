@@ -53,7 +53,19 @@ def _requete(methode: str, url: str, donnees=None, token: str | None = None):
 
 
 def _appeler(methode: str, chemin: str, donnees=None, token: str | None = None):
+    if token:
+        _verifier_transport()  # le token donne accès au compte : jamais en clair sur le réseau
     return _requete(methode, f"{config.API_URL}/{chemin.lstrip('/')}", donnees, token)
+
+
+_HOTES_LOCAUX = {"localhost", "127.0.0.1", "::1", "10.0.2.2"}  # 10.0.2.2 : machine hôte vue de l'émulateur Android
+
+
+def _verifier_transport() -> None:
+    """Refuse d'envoyer un mot de passe en clair sur le réseau (HTTP hors développement local)."""
+    url = urllib.parse.urlparse(config.API_URL)
+    if url.scheme != "https" and url.hostname not in _HOTES_LOCAUX:
+        raise ErreurAPI("Connexion non sécurisée : l'API doit utiliser HTTPS.")
 
 
 def _lister(chemin: str, token: str | None = None) -> list[dict]:
@@ -77,11 +89,13 @@ def _lister(chemin: str, token: str | None = None) -> list[dict]:
 
 def connexion(identifiant: str, mdp: str) -> dict:
     """-> {"token": str, "utilisateur": {...}}"""
+    _verifier_transport()
     return _appeler("POST", "auth/connexion/", {"identifiant": identifiant, "mdp": mdp})
 
 
 def inscription(pseudo: str, mail: str, mdp: str, pays: str) -> dict:
     """-> {"token": str, "utilisateur": {...}}"""
+    _verifier_transport()
     return _appeler("POST", "auth/inscription/", {"pseudo": pseudo, "mail": mail, "mdp": mdp, "pays": pays})
 
 

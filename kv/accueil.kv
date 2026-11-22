@@ -20,6 +20,11 @@
 
             MDIconButton:
                 size_hint: 0.1, 1
+                icon: 'account'
+
+                on_release: app.aller(page='connexion', direction='left')
+            MDIconButton:
+                size_hint: 0.1, 1
                 pos_hint: {"right": 0.7}
                 icon: 'book-settings'
 

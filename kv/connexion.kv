@@ -1,10 +1,67 @@
 <Connexion>:
-    id: connexion
     name: 'connexion'
     FitImage:
         source: 'images/fond_ecran.jpeg'
-    Button:
-        md_bg_color: 0,0,0,0
-        size_hint: (0.1,0.2)
-        text: 'Retour'
-        on_release: app.aller(page='accueil', direction='right')
+
+    ScrollView:
+        do_scroll_x: False
+        MDBoxLayout:
+            orientation: 'vertical'
+            adaptive_height: True
+            padding: dp(20)
+            spacing: dp(12)
+
+            MDBoxLayout:
+                size_hint_y: None
+                height: dp(48)
+                MDIconButton:
+                    icon: 'arrow-left'
+                    on_release: app.aller(page='accueil', direction='right')
+                MDLabel:
+                    text: 'Connexion'
+                    text_color: 1, 1, 1, 1
+                    theme_font_size: 'Custom'
+                    font_size: '20sp'
+
+            MDTextField:
+                id: identifiant
+                mode: 'filled'
+                multiline: False
+                MDTextFieldHintText:
+                    text: 'Pseudo ou mail'
+
+            MDTextField:
+                id: mdp
+                mode: 'filled'
+                password: True
+                multiline: False
+                on_text_validate: root.valider()
+                MDTextFieldHintText:
+                    text: 'Mot de passe'
+
+            MDButton:
+                style: 'text'
+                on_release: root.basculer_mdp()
+                MDButtonText:
+                    text: 'Afficher / masquer le mot de passe'
+
+            MDLabel:
+                id: erreur
+                text: ''
+                text_color: 1, 0.4, 0.4, 1
+                adaptive_height: True
+
+            MDButton:
+                id: bouton
+                style: 'filled'
+                pos_hint: {'center_x': 0.5}
+                on_release: root.valider()
+                MDButtonText:
+                    text: 'Se connecter'
+
+            MDButton:
+                style: 'text'
+                pos_hint: {'center_x': 0.5}
+                on_release: app.aller(page='inscription', direction='left')
+                MDButtonText:
+                    text: "Pas de compte ? S'inscrire"
