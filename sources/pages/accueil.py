@@ -1,11 +1,10 @@
-from kivymd.uix.screen import MDScreen
 from kivy.clock import Clock
 
-from src.pronos_ping.matchs import Matchs
-from src.pronos_ping.donnee import liste_matchs, get_joueur
+from sources.matchs import Matchs
+from sources.donnees import liste_matchs, get_joueur
+from sources.base import Base
 
-
-class Accueil(MDScreen):
+class Accueil(Base):
     def on_enter(self):
         Clock.schedule_once(self.maj_donnee,0.1)
 

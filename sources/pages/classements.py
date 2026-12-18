@@ -1,11 +1,11 @@
-"""Classement"""
-from kivymd.uix.boxlayout import MDBoxLayout
+"""Classements"""
 from kivymd.uix.screen import MDScreen
 import json
 
-from src.pronos_ping.donnee import classement, Utilisateur
+from sources.donnees import classement, Utilisateur
+from sources.base import Base
 
-class LigneClassement(MDBoxLayout):
+class LigneClassement(Base):
     def __init__(self, rang: int, pseudo: str, pays: str, score: int, **kwargs) -> None:
         super().__init__(**kwargs)
         self.ids.rang.text = str(rang)
@@ -29,4 +29,3 @@ class Classements(MDScreen):
         
         for rang, utilisateur in enumerate(classement_affiche):
             conteneur_classement.add_widget(LigneClassement(rang+1,utilisateur[0], utilisateur[1], utilisateur[2]))
-
