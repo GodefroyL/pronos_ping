@@ -8,3 +8,23 @@
         size_hint: (0.1,0.2)
         text: 'Retour'
         on_release: app.aller(page='accueil', direction='right')
+
+    MDBoxLayout:
+        orientation: 'vertical'
+        adaptive_height: True
+        spacing: dp(12)
+        pos_hint: {'center_x': 0.5, 'center_y': 0.5}
+
+        MDLabel:
+            text: ('Connecté : ' + app.session.pseudo) if app.session.connecte else "Non connecté"
+            halign: 'center'
+            theme_text_color: 'Custom'
+            text_color: 1, 1, 1, 1
+            adaptive_height: True
+
+        MDButton:
+            style: 'filled'
+            pos_hint: {'center_x': 0.5}
+            on_release: root.changer_de_compte()
+            MDButtonText:
+                text: 'Se déconnecter' if app.session.connecte else 'Se connecter'

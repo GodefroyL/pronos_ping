@@ -3,8 +3,76 @@
     name: 'connexion'
     FitImage:
         source: 'images/fond_ecran.jpeg'
-    Button:
-        md_bg_color: 0,0,0,0
-        size_hint: (0.1,0.2)
-        text: 'Retour'
+
+    MDIconButton:
+        icon: 'arrow-left'
+        pos_hint: {'x': 0, 'top': 1}
+        theme_icon_color: 'Custom'
+        icon_color: 1, 1, 1, 1
         on_release: app.aller(page='accueil', direction='right')
+
+    ScrollView:
+        do_scroll_x: False
+        do_scroll_y: True
+
+        MDBoxLayout:
+            orientation: 'vertical'
+            adaptive_height: True
+            padding: dp(20), dp(80), dp(20), dp(20)
+
+            MDCard:
+                style: 'filled'
+                orientation: 'vertical'
+                adaptive_height: True
+                padding: dp(20)
+                spacing: dp(16)
+                radius: [dp(16)]
+
+                MDLabel:
+                    text: 'Connexion'
+                    font_style: 'Title'
+                    role: 'large'
+                    adaptive_height: True
+
+                MDTextField:
+                    id: identifiant
+                    mode: 'outlined'
+                    multiline: False
+                    write_tab: False
+                    on_text_validate: mdp.focus = True
+                    MDTextFieldHintText:
+                        text: 'Pseudo ou mail'
+
+                MDTextField:
+                    id: mdp
+                    mode: 'outlined'
+                    multiline: False
+                    write_tab: False
+                    password: True
+                    on_text_validate: root.se_connecter()
+                    MDTextFieldHintText:
+                        text: 'Mot de passe'
+
+                MDLabel:
+                    id: message
+                    text: ''
+                    theme_text_color: 'Custom'
+                    text_color: 0.75, 0.1, 0.1, 1
+                    text_size: self.width, None
+                    size_hint_y: None
+                    height: max(self.texture_size[1], dp(20))
+
+                MDButton:
+                    id: bouton
+                    style: 'filled'
+                    pos_hint: {'center_x': 0.5}
+                    on_release: root.se_connecter()
+                    MDButtonText:
+                        text: 'Se connecter'
+
+                MDButton:
+                    style: 'text'
+                    pos_hint: {'center_x': 0.5}
+                    on_release: app.aller(page='inscription', direction='left')
+                    MDButtonText:
+                        text: "Pas de compte ? S'inscrire"

@@ -1,14 +1,22 @@
+import os
+
 from kivymd.app import MDApp
 from kivy.lang import Builder
 from kivy.core.window import Window
+from kivy.properties import ObjectProperty
 from kivy.uix.screenmanager import ScreenManager, FadeTransition
 
 from sources.pages import *
+from sources.session import Session
 
 
 class App(MDApp):
+    name = "pronos_ping"  # nom du dossier privé de l'application (user_data_dir), où est gardée la session
+    session = ObjectProperty(None)  # utilisateur connecté (voir sources/session.py), utilisable dans les .kv avec app.session
+
     def build(self):
         self.titre = "Pronos Ping"
+        self.session = Session(os.path.join(self.user_data_dir, "session.json"))
     # Liste des pages de par lesquelles l'utilisateur est passé pour pouvoir revenir en arrière
         self.historique = []
 
@@ -37,6 +45,10 @@ class App(MDApp):
         sm.add_widget(Classements(name='classements', id_utilisateur=1))
         sm.add_widget(Parametres(name='parametres'))
         sm.add_widget(Regles(name='regles'))
+
+    # Personne de connecté : on commence par la connexion (la flèche de retour mène à l'accueil)
+        if not self.session.connecte:
+            sm.current = 'connexion'
 
         return sm
 
