@@ -1,122 +1,79 @@
+#:import Factory kivy.factory.Factory
 <Classements>:
     id: classement
     name: 'classements'
-    md_bg_color: 0,0,0,0
-    FitImage:
-        source: 'images/fond_ecran.jpeg'
+    on_kv_post: self.contenu_classements = Factory.ClassementsContenu(); self.ids.contenu.add_widget(self.contenu_classements)
+
+<ClassementsContenu@MDBoxLayout>:
+    BoxLayout:
+        orientation: 'horizontal'
+        size_hint_y: None
+        height: dp(40)
+        radius: [dp(10)]
+        canvas.before:
+            Color:
+                rgba: 0.3, 0.3, 0.3, 0.7
+            Line:
+                width: 1.2
+                rectangle: self.x, self.y, self.width, self.height
+        Label:
+            text: 'Championnat :'
+        Spinner:
+            id: ligue
+            text: 'Générale'
+            values: ['Générale']
+            text_size: self.width - dp(30), None
+            halign: 'left'
+            valign: 'middle'
+            padding_x: dp(16)
+            background_normal: ''
+            background_color: [0,0,0,0]
+            on_text: app.root.get_screen('classements').afficher_classement('general')
+            canvas.after:
+                Color:
+                    rgba: 0.3, 0.3 ,0.3, 1
+                Triangle:
+                    points:
+                        self.right - dp(30), self.center_y + dp(4), \
+                        self.right - dp(14), self.center_y + dp(4), \
+                        self.right - dp(22), self.center_y - dp(5)
 
     BoxLayout:
-        orientation: 'vertical'
+        orientation: 'horizontal'
+        size_hint_y: None
+        height: dp(32)
+        radius: [dp(30)]
         padding: dp(5)
-        spacing: dp(10)
-
-        BoxLayout:
-            orientation: 'horizontal'
-            size_hint_y: (0.08)
-
-            Label:
-                text: app.titre
-                pos: (0.7, 0.5)
-
-            MDIconButton:
-                size_hint: 0.1, 1
-                pos_hint: {"right": 0.7}
-                icon: 'book-settings'
-
-                on_release: app.aller(page='regles', direction='up')
-            MDIconButton:
-                size_hint: 0.1, 1
-                pos_hint: {"right": 0.9}
-                icon: 'cog'
-
-                on_release: app.aller(page='parametres', direction='up')
-
-        BoxLayout:
-            orientation: 'horizontal'
-            size_hint_y: None
-            height: dp(40)
-            Button:
-                text: 'ligue'
-                on_press: app.aller(page='ligues',direction='left')
-            Button:
-                text: 'accueil'
-                on_press: app.aller(page='accueil', direction='right')
-            Label:
-                text: 'classement'
-
-        BoxLayout:
-            orientation: 'horizontal'
-            size_hint_y: None
-            height: dp(40)
-            radius: [dp(10)]
-            canvas.before:
-                Color:
-                    rgba: 0.3, 0.3, 0.3, 0.7
-                Line:
-                    width: 1.2
-                    rectangle: self.x, self.y, self.width, self.height
-            Label:
-                text: 'Championnat :'
-            Spinner:
-                id: ligue
-                text: 'Générale'
-                values: ['Générale']
-                text_size: self.width - dp(30), None
-                halign: 'left'
-                valign: 'middle'
-                padding_x: dp(16)
-                background_normal: ''
-                background_color: [0,0,0,0]
-                on_text: root.afficher_classement('general')
-                canvas.after:
-                    Color:
-                        rgba: 0.3, 0.3 ,0.3, 1
-                    Triangle:
-                        points:
-                            self.right - dp(30), self.center_y + dp(4), \
-                            self.right - dp(14), self.center_y + dp(4), \
-                            self.right - dp(22), self.center_y - dp(5)
-
-        BoxLayout:
-            orientation: 'horizontal'
-            size_hint_y: None
-            height: dp(32)
-            radius: [dp(30)]
-            padding: dp(5)
-            canvas.before:
-                Color:
-                    rgba: 0.3, 0.3, 0.3, 0.7
-                Line:
-                    width: 1.2
-                    rectangle: self.x, self.y, self.width, self.height
-            ScrollView:
-                do_scroll_x: True
-                do_scroll_y: False
-                
-                MDBoxLayout:
-                    orientation: 'vertical'
-                    MDButton:
-                        text: 'Général'
-                        on_release: root.afficher_classement('general')
-                    MDButton:
-                        text: 'Victoire'
-                        on_release: root.afficher_classement('victoire')
-                    MDButton:
-                        text: 'Score'
-                        on_release: root.afficher_classement('score')
-        Widget:
-            size_hint_y: 0.02
-
+        canvas.before:
+            Color:
+                rgba: 0.3, 0.3, 0.3, 0.7
+            Line:
+                width: 1.2
+                rectangle: self.x, self.y, self.width, self.height
         ScrollView:
-            do_scroll_x: False
-            do_scroll_y: True
-            size_hint_y: 0.5
-
+            do_scroll_x: True
+            do_scroll_y: False
+            
             MDBoxLayout:
-                id: conteneur_classement
                 orientation: 'vertical'
-                adaptive_height: True
+                MDButton:
+                    text: 'Général'
+                    on_release: root.afficher_classement('general')
+                MDButton:
+                    text: 'Victoire'
+                    on_release: root.afficher_classement('victoire')
+                MDButton:
+                    text: 'Score'
+                    on_release: root.afficher_classement('score')
+    Widget:
+        size_hint_y: 0.02
 
-        Label:
-            size_hint_y: (0.1)
-            text: 'pub'
+    ScrollView:
+        do_scroll_x: False
+        do_scroll_y: True
+        size_hint_y: 0.5
+
+        MDBoxLayout:
+            id: conteneur_classement
+            orientation: 'vertical'
+            adaptive_height: True

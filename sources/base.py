@@ -1,4 +1,4 @@
-from kivymd.uix.boxlayout import MDBoxLayout
+from kivymd.uix.screen import MDScreen
 
-class Base(MDBoxLayout):
+class Base(MDScreen):
     pass

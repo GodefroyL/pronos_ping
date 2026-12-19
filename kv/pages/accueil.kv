@@ -1,154 +1,112 @@
+#:import Factory kivy.factory.Factory
 <Accueil>:
     id: accueil
     name: 'accueil'
-    md_bg_color: 0,0,0,0
-    FitImage:
-        source: 'images/fond_ecran.jpeg'
+    on_kv_post: self.contenu_accueil = Factory.AccueuilContenu(); self.ids.contenu.add_widget(self.contenu_accueil)
+
+<AccueuilContenu@MDBoxLayout>:
+    orientation: 'vertical'
+    BoxLayout:
+        orientation: 'horizontal'
+        size_hint_y: None
+        height: dp(40)
+        radius: [dp(10)]
+        canvas.before:
+            Color:
+                rgba: 0.3, 0.3, 0.3, 0.7
+            Line:
+                width: 1.2
+                rectangle: self.x, self.y, self.width, self.height
+        Label:
+            text: 'Championnat :'
+        Spinner:
+            id: championnat
+            text: 'Champions de Montpellier'
+            values: ['Champions de Montpellier','Champions de Frankfort', 'China Smash', 'WTT Finals']
+            text_size: self.width - dp(30), None
+            halign: 'left'
+            valign: 'middle'
+            padding_x: dp(16)
+            background_normal: ''
+            background_color: [0,0,0,0]
+            on_text: app.root.get_screen('accueil').maj_donnee()
+            canvas.after:
+                Color:
+                    rgba: 0.3, 0.3 ,0.3, 1
+                Triangle:
+                    points:
+                        self.right - dp(30), self.center_y + dp(4), \
+                        self.right - dp(14), self.center_y + dp(4), \
+                        self.right - dp(22), self.center_y - dp(5)
 
     BoxLayout:
-        orientation: 'vertical'
+        orientation: 'horizontal'
+        size_hint_y: None
+        height: dp(32)
+        radius: [dp(30)]
         padding: dp(5)
-        spacing: dp(10)
-
-        BoxLayout:
-            orientation: 'horizontal'
-            size_hint_y: (0.08)
-
-            Label:
-                text: app.titre
-                pos: (0.7, 0.5)
-
-            MDIconButton:
-                size_hint: 0.1, 1
-                pos_hint: {"right": 0.7}
-                icon: 'book-settings'
-
-                on_release: app.aller(page='regles', direction='up')
-            MDIconButton:
-                size_hint: 0.1, 1
-                pos_hint: {"right": 0.9}
-                icon: 'cog'
-
-                on_release: app.aller(page='parametres', direction='up')
-
-        BoxLayout:
-            orientation: 'horizontal'
-            size_hint_y: None
-            height: dp(40)
-            Button:
-                text: 'ligue'
-                on_press: app.aller(page='ligues',direction='left')
-            Label:
-                text: 'accueil'
-            Button:
-                text: 'classement'
-                on_press: app.aller(page='classements', direction='right')
-
-        BoxLayout:
-            orientation: 'horizontal'
-            size_hint_y: None
-            height: dp(40)
-            radius: [dp(10)]
-            canvas.before:
+        canvas.before:
+            Color:
+                rgba: 0.3, 0.3, 0.3, 0.7
+            Line:
+                width: 1.2
+                rectangle: self.x, self.y, self.width, self.height
+        Label:
+            size_hint_x: 0.1
+            text: 'Tour :'
+        Spinner:
+            size_hint_x: 0.5
+            id: tour
+            text: '1/4 finale'
+            values: ['Tous', '1/4 finale', '1/2 finale', 'Finale']
+            text_size: self.width - dp(30), None
+            halign: 'left'
+            valign: 'middle'
+            padding_x: dp(16)
+            background_normal: ''
+            background_color: [0,0,0,0]
+            on_text: app.root.get_sceen('accueil').maj_donnee()
+            canvas.after:
                 Color:
-                    rgba: 0.3, 0.3, 0.3, 0.7
-                Line:
-                    width: 1.2
-                    rectangle: self.x, self.y, self.width, self.height
-            Label:
-                text: 'Championnat :'
-            Spinner:
-                id: championnat
-                text: 'Champions de Montpellier'
-                values: ['Champions de Montpellier','Champions de Frankfort', 'China Smash', 'WTT Finals']
-                text_size: self.width - dp(30), None
-                halign: 'left'
-                valign: 'middle'
-                padding_x: dp(16)
-                background_normal: ''
-                background_color: [0,0,0,0]
-                on_text: root.maj_donnee()
-                canvas.after:
-                    Color:
-                        rgba: 0.3, 0.3 ,0.3, 1
-                    Triangle:
-                        points:
-                            self.right - dp(30), self.center_y + dp(4), \
-                            self.right - dp(14), self.center_y + dp(4), \
-                            self.right - dp(22), self.center_y - dp(5)
-
-        BoxLayout:
-            orientation: 'horizontal'
-            size_hint_y: None
-            height: dp(32)
-            radius: [dp(30)]
-            padding: dp(5)
-            canvas.before:
-                Color:
-                    rgba: 0.3, 0.3, 0.3, 0.7
-                Line:
-                    width: 1.2
-                    rectangle: self.x, self.y, self.width, self.height
-            Label:
-                size_hint_x: 0.1
-                text: 'Tour :'
-            Spinner:
-                size_hint_x: 0.5
-                id: tour
-                text: '1/4 finale'
-                values: ['Tous', '1/4 finale', '1/2 finale', 'Finale']
-                text_size: self.width - dp(30), None
-                halign: 'left'
-                valign: 'middle'
-                padding_x: dp(16)
-                background_normal: ''
-                background_color: [0,0,0,0]
-                on_text: root.maj_donnee()
-                canvas.after:
-                    Color:
-                        rgba: 0.3, 0.3 ,0.3, 1
-                    Triangle:
-                        points:
-                            self.right - dp(30), self.center_y + dp(4), \
-                            self.right - dp(14), self.center_y + dp(4), \
-                            self.right - dp(22), self.center_y - dp(5)
-
-            Label:
-                size_hint_x: 0.1
-                text: 'Sexe :'
-            Spinner:
-                size_hint_x: 0.3
-                id: sexe
-                text: 'tous'
-                values: ['tous', 'f', 'h']
-                text_size: self.width - dp(20), None
-                halign: 'left'
-                valign: 'middle'
-                padding_x: dp(16)
-                background_normal: ''
-                background_color: [0,0,0,0]
-                on_text: root.maj_donnee()
-                canvas.after:
-                    Color:
-                        rgba: 0.3, 0.3 ,0.3, 1
-                    Triangle:
-                        points:
-                            self.right - dp(30), self.center_y + dp(4), \
-                            self.right - dp(14), self.center_y + dp(4), \
-                            self.right - dp(22), self.center_y - dp(5)
-        Widget:
-            size_hint_y: 0.02
-
-        ScrollView:
-            do_scroll_x: False
-            do_scroll_y: True
-            size_hint_y: 0.5
-
-            MDBoxLayout:
-                id: matchs
-                orientation: 'vertical'
-                adaptive_height: True
+                    rgba: 0.3, 0.3 ,0.3, 1
+                Triangle:
+                    points:
+                        self.right - dp(30), self.center_y + dp(4), \
+                        self.right - dp(14), self.center_y + dp(4), \
+                        self.right - dp(22), self.center_y - dp(5)
 
         Label:
-            size_hint_y: (0.1)
-            text: 'pub'
+            size_hint_x: 0.1
+            text: 'Sexe :'
+        Spinner:
+            size_hint_x: 0.3
+            id: sexe
+            text: 'tous'
+            values: ['tous', 'f', 'h']
+            text_size: self.width - dp(20), None
+            halign: 'left'
+            valign: 'middle'
+            padding_x: dp(16)
+            background_normal: ''
+            background_color: [0,0,0,0]
+            on_text: app.root.get_sceen('accueil').maj_donnee()
+            canvas.after:
+                Color:
+                    rgba: 0.3, 0.3 ,0.3, 1
+                Triangle:
+                    points:
+                        self.right - dp(30), self.center_y + dp(4), \
+                        self.right - dp(14), self.center_y + dp(4), \
+                        self.right - dp(22), self.center_y - dp(5)
+    Widget:
+        size_hint_y: 0.02
+
+    ScrollView:
+        do_scroll_x: False
+        do_scroll_y: True
+        size_hint_y: 0.5
+
+        MDBoxLayout:
+            id: matchs
+            orientation: 'vertical'
+            adaptive_height: True

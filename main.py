@@ -1,7 +1,9 @@
 from kivymd.app import MDApp
 from kivy.lang import Builder
-from kivymd.uix.screen import MDScreen
 from kivy.core.window import Window
+from kivy.uix.screenmanager import ScreenManager, FadeTransition
+
+from sources.pages import *
 
 
 class App(MDApp):
@@ -26,25 +28,27 @@ class App(MDApp):
         Builder.load_file("kv/pages/parametres.kv")
         Builder.load_file("kv/pages/regles.kv")
 
+        sm = ScreenManager(transition=FadeTransition(duration=0.3))
+
+        sm.add_widget(Accueil(name='accueil'))
+        sm.add_widget(Connexion(name='connexion'))
+        sm.add_widget(Inscription(name='inscription'))
+        sm.add_widget(Ligues(name='ligues'))
+        sm.add_widget(Classements(name='classements', id_utilisateur=1))
+        sm.add_widget(Parametres(name='parametres'))
+        sm.add_widget(Regles(name='regles'))
+
+        return sm
 
     def aller(self, page: str, direction: str = "left"):
         if self.root:
-            self.root.transition.direction = direction
-            self.root.current = page
             self.historique.append(self.root.current)
+            self.root.transition.direction = direction
             self.root.current = page
 
     def retour(self):
         if self.root and self.historique:
             self.root.current = self.historique.pop()
-
-
-
-class Connexion(MDScreen):
-    pass
-
-class Inscription(MDScreen):
-    pass
 
 
 if __name__ == "__main__":

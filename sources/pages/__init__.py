@@ -1,0 +1,8 @@
+"""Fichier init pour charger toutes les pages avec '''from sources.pages import *''' """
+
+from .accueil import Accueil
+from .classements import Classements
+from .connexion_inscription import Connexion, Inscription
+from .ligues import Ligues
+from .parametres import Parametres
+from .regles import Regles
