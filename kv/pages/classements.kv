@@ -5,6 +5,7 @@
     on_kv_post: self.contenu_classements = Factory.ClassementsContenu(); self.ids.contenu.add_widget(self.contenu_classements)
 
 <ClassementsContenu@MDBoxLayout>:
+    orientation: 'vertical'
     BoxLayout:
         orientation: 'horizontal'
         size_hint_y: None
@@ -58,13 +59,13 @@
                 orientation: 'vertical'
                 MDButton:
                     text: 'Général'
-                    on_release: root.afficher_classement('general')
+                    on_release: root.get_screen('classements').afficher_classement('general')
                 MDButton:
                     text: 'Victoire'
-                    on_release: root.afficher_classement('victoire')
+                    on_release: root.get_screen('classements').afficher_classement('victoire')
                 MDButton:
                     text: 'Score'
-                    on_release: root.afficher_classement('score')
+                    on_release: root.get_screen('classements').afficher_classement('score')
     Widget:
         size_hint_y: 0.02
 
