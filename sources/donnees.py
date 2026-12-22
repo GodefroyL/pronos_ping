@@ -21,31 +21,54 @@ def liste_matchs(championnat: str, tour: str, sexe: str = 'tous'):
     return matchs_filtres
 
 
+def points_utilisateur(utilisateur: dict, type_classement: str = "general") -> int:
+    """Points d'un utilisateur (dictionnaire de l'API /utilisateurs) pour le type demandé."""
+    victoire = utilisateur.get('points_victoire') or 0
+    score = utilisateur.get('points_score') or 0
+    match type_classement:
+        case 'general':
+            return victoire + score
+        case 'victoire':
+            return victoire
+        case 'score':
+            return score
+        case _:
+            return 0
+
+
+def construire_classement(utilisateurs: list, type_classement: str = "general", ids_ligue=None) -> list:
+    """
+    Construit le classement trié du meilleur au moins bon : liste de (pseudo, pays, points).
+
+    utilisateurs: réponse de l'API contenant id_utilisateur, pseudo, pays et les points.
+    type_classement: 'general', 'victoire' ou 'score'.
+    ids_ligue: identifiants des membres d'une ligue, ou None pour tous les utilisateurs.
+    """
+    classement = [
+        (u.get('pseudo'), u.get('pays'), points_utilisateur(u, type_classement))
+        for u in utilisateurs
+        if ids_ligue is None or u.get('id_utilisateur') in ids_ligue
+    ]
+    return sorted(classement, key=lambda ligne: (-ligne[2], str(ligne[0]).lower()))
+
+
 
 def classement(id_ligue: int = 0, type_classement: str = "general"):
     """
-    ### Paramètrse d'entrée:
+    Classement à partir des données de test (donnee_test/, hors dépôt) ; l'application utilise l'API.
+
+    ### Paramètres d'entrée:
         id_ligue: id de la ligue | 0 (ligue générale)
-        type_classement: 'general', 'victoire' ou 'score' pour le type qu'on veut | 'general'
+        type_classement: 'general', 'victoire' ou 'score' pour le type voulu | 'general'
     """
     with open('donnee_test/utilisateurs.json') as f:
         utilisateurs = json.load(f)
-    classement = []
-    for u in utilisateurs:
-        utilisateur = Utilisateur(u)
-        if id_ligue in utilisateur.ligues:
-            match type_classement:
-                case 'general': points = utilisateur.points_general
-                case 'victoire': points = utilisateur.points_victoire
-                case 'score': points = utilisateur.points_score
-                case _: points = 0
-            classement.append((
-                utilisateur.pseudo,
-                utilisateur.pays,
-                points))
-            
-    classement = sorted(classement, key=lambda x:x[1])
-    return classement
+    if id_ligue != 0:
+        utilisateurs = [
+            u for u in utilisateurs
+            if id_ligue in (u.get('ligues_rejointes') or [])
+        ]
+    return construire_classement(utilisateurs, type_classement)
 
 
 def get_joueur(id_joueur: int) -> dict:

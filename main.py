@@ -42,7 +42,7 @@ class App(MDApp):
         sm.add_widget(Connexion(name='connexion'))
         sm.add_widget(Inscription(name='inscription'))
         sm.add_widget(Ligues(name='ligues'))
-        sm.add_widget(Classements(name='classements', id_utilisateur=1))
+        sm.add_widget(Classements(name='classements'))
         sm.add_widget(Parametres(name='parametres'))
         sm.add_widget(Regles(name='regles'))
 

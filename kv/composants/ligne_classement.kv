@@ -1,21 +1,37 @@
 <LigneClassement>
-    MDBoxLayout:
-        orientation: 'horizontal'
-        MDLabel:
-            id: rang
-            text: ''
-            size_hint: None, None
-            size: dp(10), dp(10)
-            radius: [dp(5)]
-        MDLabel:
-            id: pseudo
-            text: ''
-        Image:
-            id: drapeau
-            source: ''
-            size_hint: (None, None)
-            size: dp(40), dp(40)
-        MDLabel:
-            id: score
-            text: ''
-
+    orientation: 'horizontal'
+    size_hint_y: None
+    height: dp(40)
+    padding: dp(8), 0
+    spacing: dp(8)
+    md_bg_color: [1,1,1,0.15]
+    MDLabel:
+        id: rang
+        text: ''
+        text_color: 1,1,1,1
+        halign: "center"
+        valign: "center"
+        md_bg_color: [0,0,0,0]
+        radius: dp(10)
+        size_hint_x: None
+        size_hint_y: None
+        width: dp(20)
+        height: dp(20)
+        pos_hint: {'center_y': 0.5}
+    MDLabel:
+        id: pseudo
+        text: ''
+        text_color: 1,1,1,1
+    Image:
+        id: drapeau
+        source: ''
+        size_hint: None, None
+        size: dp(30), dp(30)
+        pos_hint: {'center_y': 0.5}
+    MDLabel:
+        id: score
+        text: ''
+        text_color: 1,1,1,1
+        size_hint_x: None
+        width: dp(48)
+        halign: 'right'

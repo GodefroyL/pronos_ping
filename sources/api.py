@@ -64,6 +64,32 @@ def appeler(chemin: str, corps: dict, on_succes, on_echec, token: str | None = N
     )
 
 
+def lire(chemin: str, on_succes, on_echec, token: str | None = None) -> UrlRequest:
+    """GET sur `chemin` (ex. 'utilisateurs'), avec le token JWT s'il est fourni. Résultat : le JSON de l'API."""
+    en_tetes = {"Accept": "application/json"}
+    if token:
+        en_tetes["Authorization"] = f"Bearer {token}"
+
+    def succes(requete, resultat):
+        on_succes(resultat)
+
+    def echec(requete, resultat):  # réponse HTTP >= 400
+        statut = requete.resp_status
+        on_echec(message_erreur(resultat, statut), statut)
+
+    def erreur(requete, exception):  # serveur éteint, réseau coupé, délai dépassé
+        on_echec(MESSAGE_RESEAU, None)
+
+    return UrlRequest(
+        f"{URL_API}/{chemin}",
+        req_headers=en_tetes,
+        on_success=succes,
+        on_failure=echec,
+        on_error=erreur,
+        timeout=DELAI,
+    )
+
+
 def inscription(pseudo: str, mail: str, mdp: str, pays: str, on_succes, on_echec) -> UrlRequest:
     """Crée le compte. Résultat : {token, refresh, utilisateur}, l'utilisateur est connecté d'office."""
     corps = {"pseudo": pseudo, "mail": mail, "mdp": mdp, "pays": pays}

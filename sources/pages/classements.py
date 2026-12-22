@@ -1,32 +1,76 @@
-from kivy.uix.accordion import ObjectProperty
-"""Classements"""
-from kivymd.uix.boxlayout import MDBoxLayout
-import json
+"""Page des classements : récupère les utilisateurs auprès de l'API et les trie selon le type choisi."""
 
+import json
+from functools import lru_cache
+
+from kivy.properties import ListProperty, ObjectProperty, StringProperty
+from kivymd.uix.boxlayout import MDBoxLayout
+from kivymd.uix.label import MDLabel
+
+from sources import api
 from sources.base import Base
-from sources.donnees import classement, Utilisateur
+from sources.donnees import construire_classement
+
+DOSSIER_DRAPEAUX = 'images/drapeaux'
+DRAPEAU_INCONNU = f'{DOSSIER_DRAPEAUX}/inconnu.jpg'
+
+
+@lru_cache(maxsize=1)
+def charger_drapeaux() -> dict:
+    """Charge une seule fois images/drapeaux.json (pays -> nom du fichier)."""
+    with open('images/drapeaux.json', 'r') as f:
+        return json.load(f)
+
 
 class LigneClassement(MDBoxLayout):
     def __init__(self, rang: int, pseudo: str, pays: str, score: int, **kwargs) -> None:
         super().__init__(**kwargs)
         self.ids.rang.text = str(rang)
+        if rang==1: self.ids.rang.md_bg_color = [0.831,0.686,0.216,1]
+        if rang==2: self.ids.rang.md_bg_color = [0.753,0.753,0.753,1]
+        if rang==3: self.ids.rang.md_bg_color = [0.804,0.498,0.196,1]
         self.ids.pseudo.text = str(pseudo)
-        with open(f'images/drapeaux.json', 'r') as f:
-            dico_drapeaux = json.load(f)
-        self.ids.drapeau.source = f'images/drapeaux/{dico_drapeaux[pays]}'
+        fichier = charger_drapeaux().get(pays)
+        self.ids.drapeau.source = f'{DOSSIER_DRAPEAUX}/{fichier}' if fichier else DRAPEAU_INCONNU
         self.ids.score.text = str(score)
+
+
+class ClassementsContenu(MDBoxLayout):
+    """Contenu de la page classements (règle KV <ClassementsContenu>).
+
+    La propriété type_classement pilote la couleur des boutons de tri
+    directement dans le KV (liaison root.type_classement).
+    """
+
+    type_classement = StringProperty('general')
+
 
 class Classements(Base):
     contenu_classements = ObjectProperty(None)
-    def __init__(self, name, id_utilisateur) -> None:
-        super().__init__(name=name)
-        self.utilisateur = Utilisateur(id_utilisateur)
+    type_classement = StringProperty('general')
+    utilisateurs = ListProperty([])
 
-    def afficher_classement(self, type_classement):
-        ligue = self.contenu_classements.ids.ligue
-        classement_affiche = classement(id_ligue=ligue, type_classement=type_classement)
+    def on_enter(self) -> None:
+        """Recharge les points depuis l'API à chaque arrivée sur la page."""
+        api.lire('utilisateurs', self.reception, self.echec)
 
-        conteneur_classement = self.contenu_classements.ids.conteneur_classement
-        
-        for rang, utilisateur in enumerate(classement_affiche):
-            conteneur_classement.add_widget(LigneClassement(rang+1,utilisateur[0], utilisateur[1], utilisateur[2]))
+    def reception(self, resultat) -> None:
+        self.utilisateurs = resultat
+        self.afficher_classement('general')
+
+    def echec(self, message: str, statut: int | None) -> None:
+        conteneur = self.contenu_classements.ids.conteneur_classement
+        conteneur.clear_widgets()
+        conteneur.add_widget(MDLabel(text=message, halign='center', adaptive_height=True))
+
+    def afficher_classement(self, type_classement: str = 'general') -> None:
+        """Affiche le classement ; sans argument, conserve le type déjà choisi."""
+        self.type_classement = type_classement
+        self.contenu_classements.type_classement = type_classement
+
+        conteneur = self.contenu_classements.ids.conteneur_classement
+        conteneur.clear_widgets()
+
+        classement = construire_classement(self.utilisateurs, self.type_classement)
+        for rang, (pseudo, pays, points) in enumerate(classement, start=1):
+            conteneur.add_widget(LigneClassement(rang, pseudo, pays, points))
