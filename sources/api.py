@@ -11,10 +11,14 @@ Les appels sont asynchrones (UrlRequest de Kivy) pour ne pas figer l'interface :
 chaque fonction reçoit deux fonctions de retour,
     on_succes(resultat)         -> résultat de l'API (dictionnaire)
     on_echec(message, statut)   -> message lisible ; statut HTTP (401, 400 ...) ou None si le serveur est injoignable
+
+Le backend urllib de Kivy ne suit pas les redirections HTTP (3xx) et n'appellerait
+aucun callback dans ce cas : elles sont donc suivies ici, dans la limite de MAX_REDIRECTIONS.
 """
 
 import json
 import os
+from urllib.parse import urljoin
 
 from kivy.network.urlrequest import UrlRequest
 from kivy.utils import platform
@@ -22,10 +26,11 @@ from kivy.utils import platform
 URL_PAR_DEFAUT = "http://10.0.2.2:8000" if platform == "android" else "http://127.0.0.1:8000"
 URL_API = os.environ.get("PRONOS_PING_API_URL", URL_PAR_DEFAUT).rstrip("/")
 DELAI = 10  # secondes avant d'abandonner un appel
+MAX_REDIRECTIONS = 5  # redirections 3xx suivies avant d'abandonner (protection contre les boucles)
 
-MESSAGE_RESEAU = "Impossible de joindre le serveur. Vérifie ta connexion et réessaie."
-MESSAGE_SERVEUR = "Erreur du serveur, réessaie plus tard."
-MESSAGE_INCONNU = "Une erreur est survenue, réessaie."
+MESSAGE_RESEAU = "Impossible de joindre le serveur. Vérifier la connexion et réessayer."
+MESSAGE_SERVEUR = "Erreur du serveur, réessayer plus tard."
+MESSAGE_INCONNU = "Une erreur est survenue, réessayer."
 
 
 def message_erreur(resultat, statut) -> str:
@@ -37,12 +42,13 @@ def message_erreur(resultat, statut) -> str:
     return MESSAGE_INCONNU
 
 
-def appeler(chemin: str, corps: dict, on_succes, on_echec, token: str | None = None) -> UrlRequest:
-    """POST JSON sur `chemin` (ex. 'auth/connexion/'), avec le token JWT s'il est fourni."""
-    en_tetes = {"Content-Type": "application/json", "Accept": "application/json"}
-    if token:
-        en_tetes["Authorization"] = f"Bearer {token}"
+def _executer(url: str, corps: dict | None, en_tetes: dict, on_succes, on_echec,
+              redirections_restantes: int = MAX_REDIRECTIONS) -> UrlRequest: # type: ignore
+    """Envoie la requête en suivant les redirections 3xx.
 
+    `corps` None -> GET sans corps ; dict -> POST JSON.
+    Les en-têtes (dont Authorization) sont conservés d'une redirection à l'autre.
+    """
     def succes(requete, resultat):
         on_succes(resultat)
 
@@ -53,55 +59,77 @@ def appeler(chemin: str, corps: dict, on_succes, on_echec, token: str | None = N
     def erreur(requete, exception):  # pas de réponse : serveur éteint, réseau coupé, délai dépassé
         on_echec(MESSAGE_RESEAU, None)
 
+    def redirection(requete, resultat):  # réponse HTTP 3xx
+        statut = requete.resp_status
+        entetes = {cle.lower(): valeur for cle, valeur in (requete.resp_headers or {}).items()}
+        destination = entetes.get("location")
+        if not destination:
+            on_echec(MESSAGE_INCONNU, statut)
+        elif redirections_restantes <= 0:
+            on_echec(MESSAGE_SERVEUR, statut)  # boucle de redirections
+        else:
+            # 301/302/303 : on refait un GET sans corps (comportement des navigateurs) ;
+            # 307/308 : on rejoue la requête à l'identique (méthode et corps conservés).
+            nouveau_corps = None if statut in (301, 302, 303) else corps
+            _executer(urljoin(requete.url, destination), nouveau_corps, en_tetes,
+                      on_succes, on_echec, redirections_restantes - 1)
+
     return UrlRequest(
-        f"{URL_API}/{chemin}",
-        req_body=json.dumps(corps),
+        url,
+        req_body=json.dumps(corps) if corps is not None else None,
         req_headers=en_tetes,
         on_success=succes,
         on_failure=echec,
         on_error=erreur,
+        on_redirect=redirection,
         timeout=DELAI,
-    )
+    ) # type: ignore
 
 
-def lire(chemin: str, on_succes, on_echec, token: str | None = None) -> UrlRequest:
-    """GET sur `chemin` (ex. 'utilisateurs'), avec le token JWT s'il est fourni. Résultat : le JSON de l'API."""
+def appeler(chemin: str, corps: dict, on_succes, on_echec, token: str | None = None) -> UrlRequest: # type: ignore
+    """
+    POST JSON sur `chemin` (ex. 'auth/connexion/'), avec le token JWT s'il est fourni.
+    Résultat : le JSON de l'API.
+    ### Paramètres:
+        chemin: URL appelée
+        corps: données JSON envoyées à l'API
+        on_succes: fonction à exécuter en cas de réussite
+        on_echec: fonction à exécuter en cas d'échec
+        token: token d'authentification
+    """
+    en_tetes = {"Content-Type": "application/json", "Accept": "application/json"}
+    if token:
+        en_tetes["Authorization"] = f"Bearer {token}"
+    return _executer(f"{URL_API}/{chemin}", corps, en_tetes, on_succes, on_echec)
+
+
+def lire(chemin: str, on_succes, on_echec, token: str | None = None) -> UrlRequest: # type: ignore
+    """
+    GET sur `chemin` (ex. 'utilisateurs'), avec le token JWT s'il est fourni. Résultat : le JSON de l'API.
+    ### Paramètres:
+        chemin: url recherché
+        on_succes: fonction à exécuter en cas de réussite
+        on_echec: fonction à exécuter en cas d'échec
+        token: token d'authentification
+    """
     en_tetes = {"Accept": "application/json"}
     if token:
         en_tetes["Authorization"] = f"Bearer {token}"
-
-    def succes(requete, resultat):
-        on_succes(resultat)
-
-    def echec(requete, resultat):  # réponse HTTP >= 400
-        statut = requete.resp_status
-        on_echec(message_erreur(resultat, statut), statut)
-
-    def erreur(requete, exception):  # serveur éteint, réseau coupé, délai dépassé
-        on_echec(MESSAGE_RESEAU, None)
-
-    return UrlRequest(
-        f"{URL_API}/{chemin}",
-        req_headers=en_tetes,
-        on_success=succes,
-        on_failure=echec,
-        on_error=erreur,
-        timeout=DELAI,
-    )
+    return _executer(f"{URL_API}/{chemin}", None, en_tetes, on_succes, on_echec)
 
 
-def inscription(pseudo: str, mail: str, mdp: str, pays: str, on_succes, on_echec) -> UrlRequest:
+def inscription(pseudo: str, mail: str, mdp: str, pays: str, on_succes, on_echec) -> UrlRequest: # type: ignore
     """Crée le compte. Résultat : {token, refresh, utilisateur}, l'utilisateur est connecté d'office."""
     corps = {"pseudo": pseudo, "mail": mail, "mdp": mdp, "pays": pays}
     return appeler("auth/inscription/", corps, on_succes, on_echec)
 
 
-def connexion(identifiant: str, mdp: str, on_succes, on_echec) -> UrlRequest:
+def connexion(identifiant: str, mdp: str, on_succes, on_echec) -> UrlRequest: # type: ignore
     """Connecte avec le pseudo ou le mail. Résultat : {token, refresh, utilisateur}."""
     corps = {"identifiant": identifiant, "mdp": mdp}
     return appeler("auth/connexion/", corps, on_succes, on_echec)
 
 
-def rafraichir(refresh: str, on_succes, on_echec) -> UrlRequest:
+def rafraichir(refresh: str, on_succes, on_echec) -> UrlRequest: # type: ignore
     """Nouveau token d'accès (valable 30 min) à partir du refresh token. Résultat : {token}."""
     return appeler("auth/refresh/", {"refresh": refresh}, on_succes, on_echec)
