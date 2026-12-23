@@ -52,10 +52,9 @@ class App(MDApp):
 
         return sm
 
-    def aller(self, page: str, direction: str = "left"):
+    def aller(self, page: str):
         if self.root:
             self.historique.append(self.root.current)
-            self.root.transition.direction = direction
             self.root.current = page
 
     def retour(self):
