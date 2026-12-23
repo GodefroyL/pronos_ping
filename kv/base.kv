@@ -24,27 +24,33 @@
                 pos_hint: {"right": 0.7}
                 icon: 'book-settings'
 
-                on_release: app.aller(page='regles', direction='up')
+                on_release: app.aller(page='regles')
             MDIconButton:
                 size_hint: 0.1, 1
                 pos_hint: {"right": 0.9}
                 icon: 'cog'
 
-                on_release: app.aller(page='parametres', direction='up')
+                on_release: app.aller(page='parametres')
 
         BoxLayout:
             orientation: 'horizontal'
             size_hint_y: None
             height: dp(40)
             Button:
-                text: 'ligue'
-                on_press: app.aller(page='ligues',direction='left')
+                id: btn_ligues
+                background_color: [0.824,0.149,0.173,1] if root.name == 'ligues' else [0,0,0,0.1]
+                text: 'Ligue'
+                on_press: app.aller(page='ligues')
             Button:
-                text: 'accueil'
-                on_press: app.aller(page='accueil', direction='up')
+                id: btn_accueil
+                background_color: [0.824,0.149,0.173,1] if root.name == 'accueil' else [0,0,0,0.1]
+                text: 'Accueil'
+                on_press: app.aller(page='accueil')
             Button:
-                text: 'classement'
-                on_press: app.aller(page='classements', direction='right')
+                id: btn_classements
+                background_color: [0.824,0.149,0.173,1] if root.name == 'classements' else [0,0,0,0.1]
+                text: 'Classements'
+                on_press: app.aller(page='classements')
 
         BoxLayout:
             id: contenu
