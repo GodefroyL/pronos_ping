@@ -8,7 +8,7 @@
         icon: 'arrow-left'
         pos_hint: {'x': 0, 'top': 1}
         theme_icon_color: 'Custom'
-        icon_color: 1, 1, 1, 1
+        icon_color: app.element_blanc
         on_release: app.aller(page='accueil', direction='right')
 
     ScrollView:
@@ -57,7 +57,7 @@
                     id: message
                     text: ''
                     theme_text_color: 'Custom'
-                    text_color: 0.75, 0.1, 0.1, 1
+                    text_color: [0.75, 0.1, 0.1, 1]
                     text_size: self.width, None
                     size_hint_y: None
                     height: max(self.texture_size[1], dp(20))

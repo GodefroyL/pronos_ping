@@ -1,3 +1,4 @@
+from kivy.uix.actionbar import ColorProperty
 import os
 
 from kivymd.app import MDApp
@@ -13,6 +14,11 @@ from sources.session import Session
 class App(MDApp):
     name = "pronos_ping"  # nom du dossier privé de l'application (user_data_dir), où est gardée la session
     session = ObjectProperty(None)  # utilisateur connecté (voir sources/session.py), utilisable dans les .kv avec app.session
+    boutons_rouge = ColorProperty('#B02025')
+    boutons_desactive = ColorProperty('#757575')
+    texte_base = ColorProperty('#FFFFFFFF')
+    element_blanc = ColorProperty('#CCCCCC')
+
 
     def build(self):
         self.titre = "Pronos Ping"

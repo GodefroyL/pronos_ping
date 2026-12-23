@@ -62,10 +62,10 @@ class PageCompte(MDScreen):
     def reussite(self, reponse: dict):
         """Connecté : on garde la session et on va à l'accueil."""
         self.en_attente(False)
-        App.get_running_app().session.ouvrir(reponse)
+        App.get_running_app().session.ouvrir(reponse) # type: ignore
         self.afficher_message("")
         self.vider_mots_de_passe()
-        App.get_running_app().aller(page="accueil", direction="right")
+        App.get_running_app().aller(page="accueil") # type: ignore
 
 
 class Connexion(PageCompte):

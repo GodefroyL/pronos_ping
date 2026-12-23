@@ -13,7 +13,7 @@
         radius: [dp(10)]
         canvas.before:
             Color:
-                rgba: 0.3, 0.3, 0.3, 0.7
+                rgba: app.element_blanc
             Line:
                 width: 1.2
                 rectangle: self.x, self.y, self.width, self.height
@@ -32,7 +32,7 @@
             on_text: app.root.get_screen('accueil').maj_donnee()
             canvas.after:
                 Color:
-                    rgba: 0.3, 0.3 ,0.3, 1
+                    rgba: app.element_blanc
                 Triangle:
                     points:
                         self.right - dp(30), self.center_y + dp(4), \
@@ -47,7 +47,7 @@
         padding: dp(5)
         canvas.before:
             Color:
-                rgba: 0.3, 0.3, 0.3, 0.7
+                rgba: app.element_blanc
             Line:
                 width: 1.2
                 rectangle: self.x, self.y, self.width, self.height
@@ -68,7 +68,7 @@
             on_text: app.root.get_screen('accueil').maj_donnee()
             canvas.after:
                 Color:
-                    rgba: 0.3, 0.3 ,0.3, 1
+                    rgba: app.element_blanc
                 Triangle:
                     points:
                         self.right - dp(30), self.center_y + dp(4), \
@@ -92,7 +92,7 @@
             on_text: app.root.get_screen('accueil').maj_donnee()
             canvas.after:
                 Color:
-                    rgba: 0.3, 0.3 ,0.3, 1
+                    rgba: app.element_blanc
                 Triangle:
                     points:
                         self.right - dp(30), self.center_y + dp(4), \
