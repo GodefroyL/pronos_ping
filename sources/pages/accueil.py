@@ -11,9 +11,8 @@ from sources import api
 from sources.base import Base
 from sources.matchs import Matchs
 
-TOURS = {"1/4 finale": "quarter_final", "1/2 finale": "semi_final", "Finale": "final"}
 SETS_GAGNANTS = 4
-DELAI_ENREGISTREMENT = 0.8  # secondes sans modification avant l'envoi d'un prono
+DELAI_ENREGISTREMENT = 1  # secondes sans modification avant l'envoi d'un prono
 
 
 class Accueil(Base):
@@ -117,7 +116,7 @@ class Accueil(Base):
         ids.matchs.clear_widgets()
         self.widgets_matchs = {}
         matchs = [m for m in self.liste_matchs
-                  if (tour == "Tous" or m["tour"] == TOURS.get(tour))
+                  if (tour == "Tous" or m["tour"] == tour)
                   and (sexe == "tous" or m["sexe"] == sexe)]
         if not matchs:
             ids.matchs.add_widget(MDLabel(

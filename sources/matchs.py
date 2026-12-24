@@ -66,7 +66,7 @@ class Matchs(MDBoxLayout):
         self.ids.score_joueur_2.text = str(score_2)
         for joueur, score, autre in ((1, score_1, score_2), (2, score_2, score_1)):
             if score > autre:
-                self.ids[f'joueur_{joueur}'].md_bg_color = (0, 1, 0, 1)
+                self.ids[f'joueur_{joueur}'].md_bg_color = (0, 0.7, 0, 1)
                 self.parier_joueur[joueur] = True
 
 
