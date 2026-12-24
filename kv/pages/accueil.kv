@@ -21,15 +21,15 @@
             text: 'Championnat :'
         Spinner:
             id: championnat
-            text: 'Champions de Montpellier'
-            values: ['Champions de Montpellier','Champions de Frankfort', 'China Smash', 'WTT Finals']
+            text: 'Chargement...'
+            values: []
             text_size: self.width - dp(30), None
             halign: 'left'
             valign: 'middle'
             padding_x: dp(16)
             background_normal: ''
             background_color: [0,0,0,0]
-            on_text: app.root.get_screen('accueil').maj_donnee()
+            on_text: if app.root: app.root.get_screen('accueil').choisir_championnat(self.text)
             canvas.after:
                 Color:
                     rgba: app.element_blanc
@@ -65,7 +65,7 @@
             padding_x: dp(16)
             background_normal: ''
             background_color: [0,0,0,0]
-            on_text: app.root.get_screen('accueil').maj_donnee()
+            on_text: if app.root: app.root.get_screen('accueil').maj_donnee()
             canvas.after:
                 Color:
                     rgba: app.element_blanc
@@ -89,7 +89,7 @@
             padding_x: dp(16)
             background_normal: ''
             background_color: [0,0,0,0]
-            on_text: app.root.get_screen('accueil').maj_donnee()
+            on_text: if app.root: app.root.get_screen('accueil').maj_donnee()
             canvas.after:
                 Color:
                     rgba: app.element_blanc
@@ -98,13 +98,16 @@
                         self.right - dp(30), self.center_y + dp(4), \
                         self.right - dp(14), self.center_y + dp(4), \
                         self.right - dp(22), self.center_y - dp(5)
-    Widget:
-        size_hint_y: 0.02
+    MDLabel:
+        id: message
+        halign: 'center'
+        theme_text_color: 'Custom'
+        text_color: app.texte_base
+        adaptive_height: True
 
     ScrollView:
         do_scroll_x: False
         do_scroll_y: True
-        size_hint_y: 0.5
 
         MDBoxLayout:
             id: matchs

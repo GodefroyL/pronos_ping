@@ -7,6 +7,23 @@ from kivymd.uix.anchorlayout import MDAnchorLayout
 from kivymd.uix.boxlayout import MDBoxLayout
 
 
+# Codes pays de l'API externe -> clés de images/drapeaux.json
+CODES_PAYS = {
+    "alg": "algerie", "dza": "algerie", "ger": "allemagne", "deu": "allemagne", "eng": "angleterre",
+    "arg": "argentine", "aus": "australie", "aut": "autriche", "bel": "belgique", "bra": "bresil",
+    "can": "canada", "chn": "chine", "kor": "coree_du_sud", "cro": "croatie", "hrv": "croatie",
+    "den": "danemark", "dnk": "danemark", "egy": "egypte", "esp": "espagne", "usa": "etats_unis",
+    "fra": "france", "hkg": "hong_kong", "hun": "hongrie", "ind": "inde", "ita": "italie",
+    "jpn": "japon", "kaz": "kazakhstan", "lux": "luxembourg", "mac": "macao", "mda": "moldavie",
+    "mon": "monaco", "mco": "monaco", "ngr": "nigeria", "nga": "nigeria", "ned": "pays_bas",
+    "nld": "pays_bas", "wal": "pays_de_galles", "pol": "pologne", "pur": "porto_rico",
+    "pri": "porto_rico", "por": "portugal", "prt": "portugal", "cze": "republique_tcheque",
+    "rou": "roumanie", "rus": "russie", "sgp": "singapour", "sin": "singapour", "svk": "slovaquie",
+    "slo": "slovenie", "svn": "slovenie", "swe": "suede", "tpe": "taipei_chinois",
+    "tha": "thailande", "ukr": "ukraine",
+}
+
+
 class PlayerButton(ButtonBehavior, MDBoxLayout):
     pass
 
@@ -24,7 +41,8 @@ Factory.register("ScoreButton", cls=ScoreButton)
 Factory.register("PlayerButton", cls=PlayerButton)
 
 class Matchs(MDBoxLayout):
-    def __init__(self, joueur_1, joueur_2, pays_1, pays_2, nombre_de_sets, resultat):
+    def __init__(self, joueur_1, joueur_2, pays_1, pays_2, nombre_de_sets, resultat,
+                 prono=None, modifiable=True, on_prono=None):
         super().__init__()
         self.joueur_1 = joueur_1
         self.joueur_2 = joueur_2
@@ -34,9 +52,31 @@ class Matchs(MDBoxLayout):
         self.fonction_parier = False
         self.nombre_de_sets = nombre_de_sets
         self.resultat = resultat
-        self.pari_possible = True if self.resultat.get('etat') =='prevu' else False        
+        self.pari_possible = modifiable and self.resultat.get('etat') == 'prevu'
+        self.on_prono = None  # branché après la restauration, pour ne pas renvoyer le prono
         self.charger_match()
+        if prono: self.restaurer_prono(*prono)
         self.maj_bouton()
+        self.on_prono = on_prono
+
+
+    def restaurer_prono(self, score_1: int, score_2: int):
+        """Affiche un prono déjà saisi, avec le vainqueur choisi en vert."""
+        self.ids.score_joueur_1.text = str(score_1)
+        self.ids.score_joueur_2.text = str(score_2)
+        for joueur, score, autre in ((1, score_1, score_2), (2, score_2, score_1)):
+            if score > autre:
+                self.ids[f'joueur_{joueur}'].md_bg_color = (0, 1, 0, 1)
+                self.parier_joueur[joueur] = True
+
+
+    def statut(self, texte: str):
+        self.ids.etat.text = texte
+
+
+    def signaler_prono(self):
+        if self.on_prono:
+            self.on_prono(int(self.score(1)), int(self.score(2)))
 
 
     def charger_match(self):
@@ -96,6 +136,7 @@ class Matchs(MDBoxLayout):
         self.ids.score_joueur_2.text = str(score) if joueur == 2 else self.ids.score_joueur_2.text
 
         self.maj_bouton()
+        if not self.fonction_parier: self.signaler_prono()
 
 
     def parier(self, joueur):
@@ -126,15 +167,18 @@ class Matchs(MDBoxLayout):
             case _:
                 print('Joueur inconnu')
         self.fonction_parier = False
+        self.signaler_prono()
 
 
     def charger_drapeau(self, pays='inconnu'):
         try:
             with open(f'images/drapeaux.json', 'r') as f:
                 dico_drapeaux = json.load(f)
+            code = str(pays).lower()
+            pays = CODES_PAYS.get(code, code)
             return f'images/drapeaux/{dico_drapeaux[pays]}'
         except:
-            return 'images/drapeaux/inconu.jpg'
+            return 'images/drapeaux/inconnu.jpg'
 
 
     def charger_photo(self, joueur='inconnu'):
