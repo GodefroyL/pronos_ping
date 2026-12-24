@@ -55,8 +55,8 @@ class Ligues(Base):
 
     # --- Affichage ---
 
-    def _bouton(self, texte: str, action) -> BoutonApp:
-        bouton = BoutonApp(text=texte)
+    def _bouton(self, texte: str, action, **kwargs) -> BoutonApp:
+        bouton = BoutonApp(text=texte, **kwargs)
         bouton.bind(on_release=lambda *_: action())
         return bouton
 
@@ -82,13 +82,15 @@ class Ligues(Base):
         if not liste:
             zone.add_widget(self._texte("Aucune ligue trouvée", halign="center",
                                         adaptive_height=True))
+        app = App.get_running_app()
+        assert app is not None
         for ligue in liste:
             ligne = MDBoxLayout(size_hint_y=None, height=dp(40), spacing=dp(8))
             ligne.add_widget(self._texte(f"{ligue['nom']} ({ligue['nb_membres']})"))
             if not ligue["membre"]:
-                ligne.add_widget(self._bouton("Rejoindre", lambda l=ligue: self.rejoindre_ligue(l)))
+                ligne.add_widget(self._bouton("Rejoindre", lambda l=ligue: self.rejoindre_ligue(l), couleur=app.boutons_bleu))
             elif ligue["nom"] != "Générale":
-                ligne.add_widget(self._bouton("Quitter", lambda l=ligue: self.quitter_ligue(l)))
+                ligne.add_widget(self._bouton("Quitter", lambda l=ligue: self.quitter_ligue(l), couleur=app.boutons_orange))
             zone.add_widget(ligne)
 
     # --- Actions ---

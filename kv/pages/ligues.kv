@@ -26,6 +26,7 @@
 
     BoutonApp:
         text: 'Annuler' if root.creation_visible else 'Créer une ligue'
+        couleur: app.boutons_orange if root.creation_visible else app.boutons_rouge
         on_release: app.root.get_screen('ligues').creer_ligue()
 
     BoxLayout:

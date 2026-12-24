@@ -67,7 +67,7 @@
             ScoreButton:
                 id: moins_joueur_1
                 icon: 'minus'
-                couleur: [0.9, 0, 0, 0.7]
+                couleur: app.boutons_rouge
                 on_release: root.modifier_score_pari(1, '-')
             MDBoxLayout:
                 radius: [dp(7)]
@@ -81,7 +81,7 @@
             ScoreButton:
                 id: plus_joueur_1
                 icon: 'plus'
-                couleur: [0, 0.9, 0, 0.7]
+                couleur: app.boutons_vert
                 on_release: root.modifier_score_pari(1, '+')
 
 
@@ -154,7 +154,7 @@
             ScoreButton:
                 id: moins_joueur_2
                 icon: 'minus'
-                couleur: [0.9, 0, 0, 0.7]
+                couleur: app.boutons_rouge
                 on_release: root.modifier_score_pari(2, '-')
             MDBoxLayout:
                 radius: [dp(7)]
@@ -168,5 +168,5 @@
             ScoreButton:
                 id: plus_joueur_2
                 icon: 'plus'
-                couleur: [0, 0.9, 0, 0.7]
+                couleur: app.boutons_vert
                 on_release: root.modifier_score_pari(2, '+')

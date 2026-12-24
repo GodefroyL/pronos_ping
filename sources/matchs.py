@@ -1,5 +1,6 @@
 import json
 
+from kivy.app import App
 from kivy.factory import Factory
 from kivy.properties import ColorProperty, StringProperty
 from kivy.uix.behaviors import ButtonBehavior
@@ -64,9 +65,12 @@ class Matchs(MDBoxLayout):
         """Affiche un prono déjà saisi, avec le vainqueur choisi en vert."""
         self.ids.score_joueur_1.text = str(score_1)
         self.ids.score_joueur_2.text = str(score_2)
+        app = App.get_running_app()
+        if app is None:
+            raise RuntimeError("Aucune application Kivy n'est en cours.")
         for joueur, score, autre in ((1, score_1, score_2), (2, score_2, score_1)):
             if score > autre:
-                self.ids[f'joueur_{joueur}'].md_bg_color = (0, 0.7, 0, 1)
+                self.ids[f'joueur_{joueur}'].md_bg_color = app.boutons_vert
                 self.parier_joueur[joueur] = True
 
 
@@ -142,13 +146,16 @@ class Matchs(MDBoxLayout):
     def parier(self, joueur):
         if not self.pari_possible: return
         self.fonction_parier = True
+        app = App.get_running_app()
+        if app is None:
+            raise RuntimeError("Aucune application Kivy n'est en cours.")
         match joueur:
             case 1:
                 if self.parier_joueur[1]:
                     self.ids.joueur_1.md_bg_color = (0, 0, 0, 0)
                     self.modifier_score_pari(1, '-')
                 else:
-                    self.ids.joueur_1.md_bg_color = (0, 1, 0, 1)  # Vert pour le joueur 1
+                    self.ids.joueur_1.md_bg_color = app.boutons_vert
                     self.ids.score_joueur_1.text = str(self.nombre_de_sets)
                     if self.parier_joueur[2]: self.parier(2)
                 self.maj_bouton()
@@ -158,7 +165,7 @@ class Matchs(MDBoxLayout):
                     self.ids.joueur_2.md_bg_color = (0, 0, 0, 0)
                     self.modifier_score_pari(2, '-')
                 else:
-                    self.ids.joueur_2.md_bg_color = (0, 1, 0, 1)  # Vert pour le joueur 2
+                    self.ids.joueur_2.md_bg_color = app.boutons_vert
                     self.ids.score_joueur_2.text = str(self.nombre_de_sets)
                     if self.parier_joueur[1]: self.parier(1)
 
