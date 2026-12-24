@@ -16,6 +16,8 @@ Le backend urllib de Kivy ne suit pas les redirections HTTP (3xx) et n'appellera
 aucun callback dans ce cas : elles sont donc suivies ici, dans la limite de MAX_REDIRECTIONS.
 """
 
+import base64
+import time
 import json
 import os
 from urllib.parse import urljoin
@@ -103,7 +105,7 @@ def appeler(chemin: str, corps: dict, on_succes, on_echec, token: str | None = N
     return _executer(f"{URL_API}/{chemin}", corps, en_tetes, on_succes, on_echec)
 
 
-def lire(chemin: str, on_succes, on_echec, token: str | None = None) -> UrlRequest: # type: ignore
+def lire(chemin: str, on_succes, on_echec, token: str | None = None, refresh_token: str | None = None) -> UrlRequest: # type: ignore
     """
     GET sur `chemin` (ex. 'utilisateurs'), avec le token JWT s'il est fourni. Résultat : le JSON de l'API.
     ### Paramètres:
@@ -133,3 +135,29 @@ def connexion(identifiant: str, mdp: str, on_succes, on_echec) -> UrlRequest: # 
 def rafraichir(refresh: str, on_succes, on_echec) -> UrlRequest: # type: ignore
     """Nouveau token d'accès (valable 30 min) à partir du refresh token. Résultat : {token}."""
     return appeler("auth/refresh/", {"refresh": refresh}, on_succes, on_echec)
+
+def token_expire(token: str, marge: int=10) -> bool:
+    """Vrai si le token expire dans moins de 'marge' secondes (ou est illisible)."""
+    try:
+        charge = token.split(".")[1]
+        charge += '=' * (-len(charge) % 4)
+        exp = json.loads(base64.urlsafe_b64decode(charge))["exp"]
+    except (IndexError, KeyError, ValueError):
+        return True
+    return time.time() >= exp-marge
+
+def maj_token(session):
+    def echec_refresh(message, statut):
+        if statut == 401: session.fermer()
+        return message, statut
+
+    def on_succes(resultat):
+        session.maj_token(resultat["token"])
+
+    token = session.token
+    if token_expire(token):
+        refresh_token = session.refresh
+        rafraichir(refresh=refresh_token, on_succes=on_succes, on_echec=echec_refresh)
+    return session
+
+

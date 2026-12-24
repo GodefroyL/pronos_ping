@@ -10,4 +10,4 @@ class Parametres(Base):
         app = App.get_running_app()
         if app.session.connecte:
             app.session.fermer()
-        app.aller(page='connexion', direction='left')
+        app.aller(page='connexion')

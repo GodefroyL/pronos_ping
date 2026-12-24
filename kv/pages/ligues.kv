@@ -1,10 +1,42 @@
+#:import Factory kivy.factory.Factory
 <Ligues>:
     id: ligues
     name: 'ligues'
-    FitImage:
-        source: 'images/fond_ecran.jpg'
+    on_kv_post: self.contenu_ligues = Factory.LiguesContenu(); self.ids.contenu.add_widget(self.contenu_ligues)
+
+<LiguesContenu@MDBoxLayout>:
+    orientation: 'vertical'
+    BoxLayout:
+        orientation: 'horizontal'
+        size_hint_y: None
+        height: dp(20)
+        Label:
+            text: 'Mes ligues'
+        ScrollView:
+            do_scroll_x: True
+            do_scroll_y: False
+            BoxLayout:
+                orientation: 'horizontal'
+                id: liste_ligues_utilisateur
     MDButton:
-        md_bg_color: 0,0,0,0
-        size_hint: (0.1,0.2)
-        text: 'Retour'
-        on_release: app.aller(page='accueil', direction='right')
+        id: creer_ligue
+        style: 'text'
+        theme_bg_color: 'Custom'
+        md_bg_color: app.boutons_rouge
+        size_hint_y: None
+        height: dp(20)
+        on_release: app.root.get_screen('ligues').creer_ligue()
+        MDButtonText:
+            text: 'Créer une ligue'
+            theme_text_color: 'Custom'
+            text_color: app.texte_base
+    BoxLayout:
+        id: zone_creation_ligue
+        size_hint_y: None
+        height: dp(0)
+    ScrollView:
+        do_scroll_x: False
+        do_scroll_y: True    
+        BoxLayout:
+            orientation: 'horizontal'
+            id: zone_liste_ligues
