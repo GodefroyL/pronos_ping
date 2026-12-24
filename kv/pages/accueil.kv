@@ -98,12 +98,18 @@
                         self.right - dp(30), self.center_y + dp(4), \
                         self.right - dp(14), self.center_y + dp(4), \
                         self.right - dp(22), self.center_y - dp(5)
+
+    Widget:
+        size_hint_y: None
+        height: dp(10)
+    
     MDLabel:
         id: message
         halign: 'center'
         theme_text_color: 'Custom'
         text_color: app.texte_base
         adaptive_height: True
+        height: dp(0)
 
     ScrollView:
         do_scroll_x: False

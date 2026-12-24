@@ -93,9 +93,11 @@ class Accueil(Base):
             self.message("Connecte-toi pour pronostiquer.")
             return
 
+        self.message("Chargement ...")
         def recus(pronos):
             self.pronos = {p["id_match"]: p for p in pronos}
             self.pronos_charges = True
+            self.message("")
             self.maj_donnee()
 
         api.avec_token(session, lambda token: api.lire("pronos", recus, self.echec, token=token),
@@ -192,7 +194,7 @@ class Accueil(Base):
             self.message(message)
             self.envoyer_suivant()
 
-        corps = [{"id_match": id_match, "score_joueur_1": score_1, "score_joueur_2": score_2}]
+        corps = {"id_match": id_match, "score_joueur_1": score_1, "score_joueur_2": score_2}
         api.avec_token(
             session, lambda token: api.appeler("pronos", corps, enregistre, refuse, token=token),
             refuse)
