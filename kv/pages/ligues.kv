@@ -4,39 +4,76 @@
     name: 'ligues'
     on_kv_post: self.contenu_ligues = Factory.LiguesContenu(); self.ids.contenu.add_widget(self.contenu_ligues)
 
-<LiguesContenu@MDBoxLayout>:
+<LiguesContenu>:
     orientation: 'vertical'
+    spacing: dp(6)
+
     BoxLayout:
-        orientation: 'horizontal'
         size_hint_y: None
-        height: dp(20)
+        height: dp(40)
         Label:
             text: 'Mes ligues'
+            size_hint_x: None
+            width: dp(90)
         ScrollView:
             do_scroll_x: True
             do_scroll_y: False
             BoxLayout:
-                orientation: 'horizontal'
                 id: liste_ligues_utilisateur
-    MDButton:
-        id: creer_ligue
-        style: 'text'
-        theme_bg_color: 'Custom'
-        md_bg_color: app.boutons_rouge
+                size_hint_x: None
+                width: self.minimum_width
+                spacing: dp(4)
+
+    Button:
+        text: 'Annuler' if root.creation_visible else 'Créer une ligue'
+        background_normal: ''
+        background_color: app.boutons_rouge
         size_hint_y: None
-        height: dp(20)
+        height: dp(36)
         on_release: app.root.get_screen('ligues').creer_ligue()
-        MDButtonText:
-            text: 'Créer une ligue'
-            theme_text_color: 'Custom'
-            text_color: app.texte_base
+
     BoxLayout:
         id: zone_creation_ligue
         size_hint_y: None
-        height: dp(0)
+        height: dp(56) if root.creation_visible else 0
+        opacity: 1 if root.creation_visible else 0
+        disabled: not root.creation_visible
+        spacing: dp(8)
+        MDTextField:
+            id: nom_ligue
+            mode: 'filled'
+            multiline: False
+            on_text_validate: app.root.get_screen('ligues').valider_creation()
+            MDTextFieldHintText:
+                text: 'Nom de la ligue'
+        Button:
+            id: bouton_valider
+            text: 'Valider'
+            background_normal: ''
+            background_color: app.boutons_rouge
+            size_hint_x: None
+            width: dp(80)
+            on_release: app.root.get_screen('ligues').valider_creation()
+
+    MDLabel:
+        id: message
+        halign: 'center'
+        theme_text_color: 'Custom'
+        text_color: app.texte_base
+        adaptive_height: True
+
+    MDTextField:
+        id: recherche
+        mode: 'filled'
+        multiline: False
+        on_text: if app.root: app.root.get_screen('ligues').rechercher_ligue(self.text)
+        MDTextFieldHintText:
+            text: 'Rechercher une ligue'
+
     ScrollView:
         do_scroll_x: False
-        do_scroll_y: True    
-        BoxLayout:
-            orientation: 'horizontal'
+        MDBoxLayout:
             id: zone_liste_ligues
+            orientation: 'vertical'
+            adaptive_height: True
+            spacing: dp(4)

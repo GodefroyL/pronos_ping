@@ -23,6 +23,7 @@
             id: ligue
             text: 'Générale'
             values: ['Générale']
+            on_text: if app.root: app.root.get_screen('classements').choisir_ligue(self.text)
             text_size: self.width - dp(30), None
             halign: 'left'
             valign: 'middle'

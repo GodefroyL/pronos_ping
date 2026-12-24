@@ -146,6 +146,27 @@ def token_expire(token: str, marge: int=10) -> bool:
         return True
     return time.time() >= exp-marge
 
+def avec_token(session, suite, echec):
+    """Appelle suite(token) avec un token valide, après rafraîchissement si besoin.
+
+    maj_token() rend la main avant la réponse du serveur : l'appel qui la suit
+    part encore avec l'ancien token. Ici, on attend la réponse.
+    """
+    if not token_expire(session.token):
+        suite(session.token)
+        return
+
+    def succes(resultat):
+        session.maj_token(resultat["token"])
+        suite(session.token)
+
+    def refus(message, statut):
+        if statut == 401:
+            session.fermer()
+        echec(message, statut)
+
+    rafraichir(session.refresh, succes, refus)
+
 def maj_token(session):
     def echec_refresh(message, statut):
         if statut == 401: session.fermer()

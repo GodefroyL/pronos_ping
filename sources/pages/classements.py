@@ -3,6 +3,7 @@
 import json
 from functools import lru_cache
 
+from kivy.app import App
 from kivy.properties import ListProperty, ObjectProperty, StringProperty
 from kivymd.uix.boxlayout import MDBoxLayout
 from kivymd.uix.label import MDLabel
@@ -49,28 +50,59 @@ class Classements(Base):
     contenu_classements = ObjectProperty(None)
     type_classement = StringProperty('general')
     utilisateurs = ListProperty([])
+    ligues = ListProperty([])
+    ligue_choisie = StringProperty('Générale')
 
     def on_enter(self) -> None:
         """Recharge les points depuis l'API à chaque arrivée sur la page."""
         api.lire('utilisateurs', self.reception, self.echec)
 
+        session = App.get_running_app().session  # type: ignore
+        if not session.connecte:
+            self.reception_ligues([])
+            return
+        api.avec_token(
+            session,
+            lambda token: api.lire('ligues', self.reception_ligues, self.echec, token=token),
+            self.echec,
+        )
+
+    def reception_ligues(self, resultat) -> None:
+        self.ligues = resultat
+        noms = ['Générale'] + [l['nom'] for l in resultat if l['nom'] != 'Générale']
+        if self.ligue_choisie not in noms:
+            self.ligue_choisie = 'Générale'
+        spinner = self.contenu_classements.ids.ligue
+        spinner.values = noms
+        spinner.text = self.ligue_choisie
+        self.afficher_classement()
+
+    def choisir_ligue(self, nom: str) -> None:
+        self.ligue_choisie = nom
+        self.afficher_classement()
+
     def reception(self, resultat) -> None:
         self.utilisateurs = resultat
-        self.afficher_classement('general')
+        self.afficher_classement()
 
     def echec(self, message: str, statut: int | None) -> None:
         conteneur = self.contenu_classements.ids.conteneur_classement
         conteneur.clear_widgets()
         conteneur.add_widget(MDLabel(text=message, halign='center', adaptive_height=True))
 
-    def afficher_classement(self, type_classement: str = 'general') -> None:
+    def afficher_classement(self, type_classement: str | None = None) -> None:
         """Affiche le classement ; sans argument, conserve le type déjà choisi."""
+        type_classement = type_classement or self.type_classement
         self.type_classement = type_classement
         self.contenu_classements.type_classement = type_classement
 
         conteneur = self.contenu_classements.ids.conteneur_classement
         conteneur.clear_widgets()
 
-        classement = construire_classement(self.utilisateurs, self.type_classement)
+        ids_ligue = None  # ligue générale : tous les utilisateurs
+        if self.ligue_choisie != 'Générale':
+            ids_ligue = next((l['utilisateurs'] for l in self.ligues
+                              if l['nom'] == self.ligue_choisie), [])
+        classement = construire_classement(self.utilisateurs, self.type_classement, ids_ligue)
         for rang, (pseudo, pays, points) in enumerate(classement, start=1):
             conteneur.add_widget(LigneClassement(rang, pseudo, pays, points))
