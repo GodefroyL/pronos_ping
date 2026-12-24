@@ -24,16 +24,8 @@
                 width: self.minimum_width
                 spacing: dp(4)
 
-    Button:
+    BoutonApp:
         text: 'Annuler' if root.creation_visible else 'Créer une ligue'
-        pos_hint: {'center_x': 0.5}
-        radius: [dp(12)]
-        background_normal: ''
-        background_color: app.boutons_rouge
-        size_hint_y: None
-        size_hint_x: None
-        height: dp(36)
-        width: dp(100)
         on_release: app.root.get_screen('ligues').creer_ligue()
 
     BoxLayout:
@@ -50,13 +42,9 @@
             on_text_validate: app.root.get_screen('ligues').valider_creation()
             MDTextFieldHintText:
                 text: 'Nom de la ligue'
-        Button:
+        BoutonApp:
             id: bouton_valider
             text: 'Valider'
-            background_normal: ''
-            background_color: app.boutons_rouge
-            size_hint_x: None
-            width: dp(80)
             on_release: app.root.get_screen('ligues').valider_creation()
 
     MDLabel:
