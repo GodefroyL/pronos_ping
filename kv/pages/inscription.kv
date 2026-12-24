@@ -96,17 +96,11 @@
                     size_hint_y: None
                     height: max(self.texture_size[1], dp(20))
 
-                MDButton:
+                BoutonApp:
                     id: bouton
-                    style: 'filled'
-                    pos_hint: {'center_x': 0.5}
+                    text: "S'inscrire"
                     on_release: root.s_inscrire()
-                    MDButtonText:
-                        text: "S'inscrire"
 
-                MDButton:
-                    style: 'text'
-                    pos_hint: {'center_x': 0.5}
+                BoutonApp:
+                    text: 'Déjà un compte ? Se connecter'
                     on_release: app.aller(page='connexion')
-                    MDButtonText:
-                        text: 'Déjà un compte ? Se connecter'

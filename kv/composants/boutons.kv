@@ -1,0 +1,21 @@
+<BoutonApp>:
+    size_hint: None, None
+    width: self.texture_size[0] + dp(24)
+    height: dp(30)
+    pos_hint: {'center_x': 0.5, 'center_y': 0.5}
+    font_size: '13sp'
+    color: app.texte_base
+    disabled_color: app.texte_base
+    # le fond rectangulaire de Kivy est rendu invisible
+    background_normal: ''
+    background_down: ''
+    background_disabled_normal: ''
+    background_disabled_down: ''
+    background_color: 0, 0, 0, 0
+    canvas.before:
+        Color:
+            rgba: app.boutons_desactive if self.disabled else [c * 0.8 for c in self.couleur[:3]] + [self.couleur[3]] if self.state == 'down' else self.couleur
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [dp(8)]

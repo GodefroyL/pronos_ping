@@ -9,6 +9,7 @@ from kivy.uix.screenmanager import ScreenManager, FadeTransition
 
 from sources.pages import *
 from sources.session import Session
+from sources.boutons import BoutonApp
 
 
 class App(MDApp):
@@ -27,6 +28,7 @@ class App(MDApp):
         self.historique = []
 
     # Chargement des composants
+        Builder.load_file("kv/composants/boutons.kv")
         Builder.load_file("kv/composants/ligne_classement.kv")
         Builder.load_file("kv/composants/matchs.kv")
 

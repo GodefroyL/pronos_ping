@@ -3,12 +3,12 @@
 from kivy.app import App
 from kivy.metrics import dp
 from kivy.properties import BooleanProperty, ObjectProperty
-from kivy.uix.button import Button
 from kivymd.uix.boxlayout import MDBoxLayout
 from kivymd.uix.label import MDLabel
 
 from sources import api
 from sources.base import Base
+from sources.boutons import BoutonApp
 
 
 class LiguesContenu(MDBoxLayout):
@@ -55,9 +55,8 @@ class Ligues(Base):
 
     # --- Affichage ---
 
-    def _bouton(self, texte: str, action, **kwargs) -> Button:
-        bouton = Button(text=texte, background_normal="",
-                        background_color=App.get_running_app().boutons_rouge, **kwargs)  # type: ignore
+    def _bouton(self, texte: str, action) -> BoutonApp:
+        bouton = BoutonApp(text=texte)
         bouton.bind(on_release=lambda *_: action())
         return bouton
 
@@ -70,9 +69,7 @@ class Ligues(Base):
         zone = self.contenu_ligues.ids.liste_ligues_utilisateur
         zone.clear_widgets()
         for ligue in ligues:
-            bouton = self._bouton(ligue["nom"], lambda l=ligue: self.voir_classement(l["nom"]),
-                                  size_hint_x=None)
-            bouton.bind(texture_size=lambda b, taille: setattr(b, "width", taille[0] + dp(24)))
+            bouton = self._bouton(ligue["nom"], lambda l=ligue: self.voir_classement(l["nom"]))
             zone.add_widget(bouton)
 
     def reception_ligues(self, ligues: list):
@@ -89,11 +86,9 @@ class Ligues(Base):
             ligne = MDBoxLayout(size_hint_y=None, height=dp(40), spacing=dp(8))
             ligne.add_widget(self._texte(f"{ligue['nom']} ({ligue['nb_membres']})"))
             if not ligue["membre"]:
-                ligne.add_widget(self._bouton("Rejoindre", lambda l=ligue: self.rejoindre_ligue(l),
-                                              size_hint_x=None, width=dp(100)))
+                ligne.add_widget(self._bouton("Rejoindre", lambda l=ligue: self.rejoindre_ligue(l)))
             elif ligue["nom"] != "Générale":
-                ligne.add_widget(self._bouton("Quitter", lambda l=ligue: self.quitter_ligue(l),
-                                              size_hint_x=None, width=dp(100)))
+                ligne.add_widget(self._bouton("Quitter", lambda l=ligue: self.quitter_ligue(l)))
             zone.add_widget(ligne)
 
     # --- Actions ---

@@ -42,7 +42,7 @@
     BoxLayout:
         orientation: 'horizontal'
         size_hint_y: None
-        height: dp(32)
+        height: dp(40)
         radius: [dp(30)]
         padding: dp(5)
         canvas.before:
@@ -67,46 +67,21 @@
                 size_hint_y: 1
                 width: self.minimum_width
                 spacing: dp(2)
-                MDButton:
+                BoutonApp:
                     id: btn_general
-                    style: 'text'
-                    theme_bg_color: 'Custom'
-                    pos_hint: {'center_y':0.5}
-                    size_hint_x: None
-                    size_hint_y: None
-                    height: dp(20)
-                    md_bg_color: app.boutons_rouge if root.type_classement == 'general' else app.boutons_desactive
+                    text: 'Général'
+                    couleur: app.boutons_rouge if root.type_classement == 'general' else app.boutons_desactive
                     on_release: app.root.get_screen('classements').afficher_classement('general')
-                    MDButtonText:
-                        text: 'Général'
-                        theme_text_color: 'Custom'
-                        text_color: app.texte_base
-                MDButton:
+                BoutonApp:
                     id: btn_victoire
-                    style: 'text'
-                    theme_bg_color: 'Custom'
-                    size_hint_x: None
-                    size_hint_y: None
-                    height: dp(25)
-                    md_bg_color: app.boutons_rouge if root.type_classement == 'victoire' else app.boutons_desactive
+                    text: 'vainqueur'
+                    couleur: app.boutons_rouge if root.type_classement == 'victoire' else app.boutons_desactive
                     on_release: app.root.get_screen('classements').afficher_classement('victoire')
-                    MDButtonText:
-                        text: 'vainqueur'
-                        theme_text_color: 'Custom'
-                        text_color: app.texte_base
-                MDButton:
+                BoutonApp:
                     id: btn_score
-                    style: 'text'
-                    theme_bg_color: 'Custom'
-                    size_hint_x: None
-                    size_hint_y: None
-                    md_bg_color: app.boutons_rouge if root.type_classement == 'score' else app.boutons_desactive
-                    height: dp(25)
+                    text: 'Score exact'
+                    couleur: app.boutons_rouge if root.type_classement == 'score' else app.boutons_desactive
                     on_release: app.root.get_screen('classements').afficher_classement('score')
-                    MDButtonText:
-                        text: 'Score exact'
-                        theme_text_color: 'Custom'
-                        text_color: app.texte_base
 
     Widget:
         size_hint_y: None
