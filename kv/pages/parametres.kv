@@ -1,27 +1,122 @@
 <Parametres>:
     id: parametres
     name: 'parametres'
-    FitImage:
-        source: 'images/fond_ecran.jpg'
-    BoutonApp:
-        pos_hint: {}
-        pos: dp(10), dp(10)
-        text: 'Retour'
-        on_release: app.aller(page='accueil')
 
-    MDBoxLayout:
-        orientation: 'vertical'
-        adaptive_height: True
-        spacing: dp(12)
-        pos_hint: {'center_x': 0.5, 'center_y': 0.5}
+# Panneau sombre arrondi qui regroupe une section
+<Panneau@MDBoxLayout>:
+    orientation: 'vertical'
+    adaptive_height: True
+    padding: dp(12)
+    spacing: dp(8)
+    canvas.before:
+        Color:
+            rgba: 0, 0, 0, 0.5
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [dp(8)]
 
-        MDLabel:
-            text: ('Connecté : ' + app.session.pseudo) if app.session.connecte else "Non connecté"
-            halign: 'center'
-            theme_text_color: 'Custom'
-            text_color: app.texte_base
+<Texte@MDLabel>:
+    theme_text_color: 'Custom'
+    text_color: app.texte_base
+    # un texte vide ne prend pas de place
+    size_hint_y: None
+    text_size: self.width, None
+    height: self.texture_size[1] if self.text else 0
+    theme_font_size: 'Custom'
+    font_size: '13sp'
+
+<Titre@Texte>:
+    bold: True
+    font_size: '16sp'
+
+<Champ@MDTextField>:
+    mode: 'filled'
+    multiline: False
+    write_tab: False
+
+<ParametresContenu>:
+    orientation: 'vertical'
+
+    ScrollView:
+        do_scroll_x: False
+
+        MDBoxLayout:
+            orientation: 'vertical'
             adaptive_height: True
+            spacing: dp(10)
 
-        BoutonApp:
-            text: 'Se déconnecter' if app.session.connecte else 'Se connecter'
-            on_release: root.changer_de_compte()
+            Panneau:
+                Titre:
+                    text: 'Mon compte'
+                Texte:
+                    text: ('Connecté : ' + app.session.pseudo) if app.session.connecte else 'Non connecté'
+                Texte:
+                    id: points
+                Texte:
+                    id: mes_ligues
+
+            # Formulaires : masqués si personne n'est connecté
+            MDBoxLayout:
+                orientation: 'vertical'
+                spacing: dp(10)
+                size_hint_y: None
+                height: self.minimum_height if app.session.connecte else 0
+                opacity: 1 if app.session.connecte else 0
+                disabled: not app.session.connecte
+
+                Panneau:
+                    Titre:
+                        text: 'Mes informations'
+                    Champ:
+                        id: pseudo
+                        MDTextFieldHintText:
+                            text: 'Pseudo'
+                    Champ:
+                        id: mail
+                        input_type: 'mail'
+                        MDTextFieldHintText:
+                            text: 'Mail'
+                    SpinnerApp:
+                        id: pays
+                        text: ''
+                    Texte:
+                        id: message
+                        halign: 'center'
+                    BoutonApp:
+                        id: bouton_enregistrer
+                        text: 'Enregistrer'
+                        couleur: app.boutons_vert
+                        on_release: app.root.get_screen('parametres').enregistrer()
+
+                Panneau:
+                    Titre:
+                        text: 'Mot de passe'
+                    Champ:
+                        id: ancien_mdp
+                        password: True
+                        MDTextFieldHintText:
+                            text: 'Mot de passe actuel'
+                    Champ:
+                        id: nouveau_mdp
+                        password: True
+                        MDTextFieldHintText:
+                            text: 'Nouveau mot de passe'
+                    Champ:
+                        id: confirmation
+                        password: True
+                        on_text_validate: app.root.get_screen('parametres').changer_mot_de_passe()
+                        MDTextFieldHintText:
+                            text: 'Confirmer le nouveau'
+                    Texte:
+                        id: message_mdp
+                        halign: 'center'
+                    BoutonApp:
+                        id: bouton_mdp
+                        text: 'Changer le mot de passe'
+                        couleur: app.boutons_bleu
+                        on_release: app.root.get_screen('parametres').changer_mot_de_passe()
+
+            BoutonApp:
+                text: 'Se déconnecter' if app.session.connecte else 'Se connecter'
+                on_release: app.root.get_screen('parametres').changer_de_compte()

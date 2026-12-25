@@ -54,6 +54,12 @@ class Session(EventDispatcher):
         self.token = token
         self.sauvegarder()
 
+    def maj_utilisateur(self, utilisateur: dict) -> None:
+        """Profil relu ou modifié depuis la page des paramètres."""
+        self.utilisateur = utilisateur
+        self.pseudo = utilisateur.get("pseudo", "")
+        self.sauvegarder()
+
     def fermer(self) -> None:
         """Déconnexion : oublie les tokens et le profil."""
         self.connecte = False
