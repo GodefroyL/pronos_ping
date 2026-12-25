@@ -36,13 +36,14 @@
         opacity: 1 if root.creation_visible else 0
         disabled: not root.creation_visible
         spacing: dp(8)
-        MDTextField:
+        # centre le champ et le bouton « Valider »
+        padding: max(0, (self.width - nom_ligue.width - bouton_valider.width - dp(8)) / 2), 0
+        ChampApp:
             id: nom_ligue
-            mode: 'filled'
-            multiline: False
+            hint_text: 'Nom de la ligue'
+            # laisse la place du bouton « Valider »
+            width: self.largeur(self.text, self.hint_text, False, self.parent.width - bouton_valider.width - dp(8) if self.parent else dp(160))
             on_text_validate: app.root.get_screen('ligues').valider_creation()
-            MDTextFieldHintText:
-                text: 'Nom de la ligue'
         BoutonApp:
             id: bouton_valider
             text: 'Valider'
@@ -55,13 +56,10 @@
         text_color: app.texte_base
         adaptive_height: True
 
-    MDTextField:
+    ChampApp:
         id: recherche
-        mode: 'filled'
-        multiline: False
+        hint_text: 'Rechercher une ligue'
         on_text: if app.root: app.root.get_screen('ligues').rechercher_ligue(self.text)
-        MDTextFieldHintText:
-            text: 'Rechercher une ligue'
 
     ScrollView:
         do_scroll_x: False

@@ -30,10 +30,9 @@
     bold: True
     font_size: '16sp'
 
-<Champ@MDTextField>:
-    mode: 'filled'
-    multiline: False
-    write_tab: False
+# Libellé au-dessus d'un champ : il reste visible une fois le champ rempli
+<Libelle@Texte>:
+    halign: 'center'
 
 <ParametresContenu>:
     orientation: 'vertical'
@@ -68,15 +67,17 @@
                 Panneau:
                     Titre:
                         text: 'Mes informations'
-                    Champ:
+                    Libelle:
+                        text: 'Pseudo'
+                    ChampApp:
                         id: pseudo
-                        MDTextFieldHintText:
-                            text: 'Pseudo'
-                    Champ:
+                        hint_text: 'Pseudo'
+                    Libelle:
+                        text: 'Mail'
+                    ChampApp:
                         id: mail
+                        hint_text: 'Mail'
                         input_type: 'mail'
-                        MDTextFieldHintText:
-                            text: 'Mail'
                     SpinnerApp:
                         id: pays
                         text: ''
@@ -92,22 +93,19 @@
                 Panneau:
                     Titre:
                         text: 'Mot de passe'
-                    Champ:
+                    ChampApp:
                         id: ancien_mdp
+                        hint_text: 'Mot de passe actuel'
                         password: True
-                        MDTextFieldHintText:
-                            text: 'Mot de passe actuel'
-                    Champ:
+                    ChampApp:
                         id: nouveau_mdp
+                        hint_text: 'Nouveau mot de passe'
                         password: True
-                        MDTextFieldHintText:
-                            text: 'Nouveau mot de passe'
-                    Champ:
+                    ChampApp:
                         id: confirmation
+                        hint_text: 'Confirmer le nouveau'
                         password: True
                         on_text_validate: app.root.get_screen('parametres').changer_mot_de_passe()
-                        MDTextFieldHintText:
-                            text: 'Confirmer le nouveau'
                     Texte:
                         id: message_mdp
                         halign: 'center'

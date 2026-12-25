@@ -1,0 +1,33 @@
+<ChampApp>:
+    multiline: False
+    write_tab: False
+    size_hint: None, None
+    width: self.largeur(self.text, self.hint_text, self.password, self.parent.width if self.parent else dp(160))
+    height: dp(30)
+    pos_hint: {'center_x': 0.5, 'center_y': 0.5}
+    font_size: '13sp'
+    padding: dp(12), (self.height - self.line_height) / 2
+    background_normal: ''
+    background_active: ''
+    background_disabled_normal: ''
+    background_color: 0, 0, 0, 0
+    foreground_color: 0, 0, 0, 1
+    hint_text_color: 0.4, 0.4, 0.4, 1
+    disabled_foreground_color: 0.4, 0.4, 0.4, 1
+    cursor_color: 0, 0, 0, 1
+    selection_color: 0.69, 0.13, 0.15, 0.3
+    canvas.before:
+        Color:
+            rgba: 1, 1, 1, 1
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [dp(8)]
+        Color:
+            rgba: app.boutons_rouge if self.focus else app.element_blanc
+        Line:
+            width: dp(1)
+            rounded_rectangle: self.x, self.y, self.width, self.height, dp(8)
+        # Kivy dessine le texte avec la dernière couleur posée : on la remet
+        Color:
+            rgba: self.hint_text_color if not self.text else self.foreground_color

@@ -34,24 +34,16 @@
                     role: 'large'
                     adaptive_height: True
 
-                MDTextField:
+                ChampApp:
                     id: pseudo
-                    mode: 'outlined'
-                    multiline: False
-                    write_tab: False
+                    hint_text: 'Pseudo'
                     on_text_validate: mail.focus = True
-                    MDTextFieldHintText:
-                        text: 'Pseudo'
 
-                MDTextField:
+                ChampApp:
                     id: mail
-                    mode: 'outlined'
-                    multiline: False
-                    write_tab: False
+                    hint_text: 'Mail'
                     input_type: 'mail'
                     on_text_validate: mdp.focus = True
-                    MDTextFieldHintText:
-                        text: 'Mail'
 
                 Spinner:
                     id: pays
@@ -67,25 +59,17 @@
                     background_color: app.element_blanc
                     color: app.texte_base
 
-                MDTextField:
+                ChampApp:
                     id: mdp
-                    mode: 'outlined'
-                    multiline: False
-                    write_tab: False
+                    hint_text: 'Mot de passe'
                     password: True
                     on_text_validate: confirmation.focus = True
-                    MDTextFieldHintText:
-                        text: 'Mot de passe'
 
-                MDTextField:
+                ChampApp:
                     id: confirmation
-                    mode: 'outlined'
-                    multiline: False
-                    write_tab: False
+                    hint_text: 'Confirmer le mot de passe'
                     password: True
                     on_text_validate: root.s_inscrire()
-                    MDTextFieldHintText:
-                        text: 'Confirmer le mot de passe'
 
                 MDLabel:
                     id: message

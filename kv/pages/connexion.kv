@@ -34,24 +34,16 @@
                     role: 'large'
                     adaptive_height: True
 
-                MDTextField:
+                ChampApp:
                     id: identifiant
-                    mode: 'outlined'
-                    multiline: False
-                    write_tab: False
+                    hint_text: 'Pseudo ou mail'
                     on_text_validate: mdp.focus = True
-                    MDTextFieldHintText:
-                        text: 'Pseudo ou mail'
 
-                MDTextField:
+                ChampApp:
                     id: mdp
-                    mode: 'outlined'
-                    multiline: False
-                    write_tab: False
+                    hint_text: 'Mot de passe'
                     password: True
                     on_text_validate: root.se_connecter()
-                    MDTextFieldHintText:
-                        text: 'Mot de passe'
 
                 MDLabel:
                     id: message
