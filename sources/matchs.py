@@ -93,6 +93,7 @@ class Matchs(MDBoxLayout):
         self.ids.photo_joueur_1.source = self.charger_photo(self.joueur_1)
         self.ids.photo_joueur_2.source = self.charger_photo(self.joueur_2)
         self.ids.etat.text = self.resultat.get('etat')
+        self.ids.etat.color = self.couleur_etat(self.resultat.get('etat'))
 
 
     def maj_bouton(self):
@@ -205,3 +206,11 @@ class Matchs(MDBoxLayout):
                 return self.ids.score_joueur_2.text
             case _:
                 return 'erreur'
+
+    def couleur_etat(self, etat: str) -> ColorProperty:
+        """Fonction pour renvoyer la couleur du texte de l'état du match"""
+        app = App.get_running_app()
+        if app is None: return ColorProperty('#CCCCCC')
+        if etat == 'en cours': return app.texte_base
+        elif etat == 'prévu': return app.bleu
+        else: return app.vert

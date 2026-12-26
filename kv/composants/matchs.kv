@@ -18,7 +18,7 @@
 <Matchs>:
     orientation: 'horizontal'
     size_hint_y: None
-    md_bg_color: [0, 0, 0, 0]
+    md_bg_color: [0,0,0,0.5]
     MDBoxLayout:
         orientation: 'vertical'
         size_hint_x: 0.46
@@ -94,13 +94,13 @@
         Label:
             text: '\nVS'
             font_size: '12sp'
-            color: [1,1,1,0.7]
+            color: app.texte_base
             halign: 'center'
             valign: 'middle'
         Label:
             id: etat
             font_size: '10sp'
-            color: [1,1,1,1]
+            color: app.texte_base
             text: ''
             halign: 'center'
             valign: 'middle'

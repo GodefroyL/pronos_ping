@@ -100,8 +100,7 @@ class Accueil(Base):
             self.message("")
             self.maj_donnee()
 
-        api.avec_token(session, lambda token: api.lire("pronos", recus, self.echec, token=token),
-                       self.echec)
+        api.avec_token(session, lambda token: api.lire("pronos", recus, self.echec, token=token), self.echec)
 
     def echec(self, message: str, statut: int | None):
         self.message(message)
