@@ -135,7 +135,7 @@ class Accueil(Base):
                 nombre_de_sets=SETS_GAGNANTS,
                 resultat=match["resultat"],
                 prono=self.saisies.get(id_match, enregistre),
-                modifiable=self.pronos_charges,
+                modifiable=self.pronos_charges and match.get("pronos_ouverts", True),
                 on_prono=lambda s1, s2, i=id_match: self.saisir_prono(i, s1, s2))
             self.afficher_note(widget, prono)
             self.widgets_matchs[id_match] = widget
