@@ -9,53 +9,32 @@
     BoxLayout:
         orientation: 'horizontal'
         size_hint_y: None
-        height: dp(40)
-        radius: [dp(10)]
-        canvas.before:
-            Color:
-                rgba: app.element_blanc
-            Line:
-                width: 1.2
-                rectangle: self.x, self.y, self.width, self.height
+        height: self.minimum_height
+        padding: dp(5), dp(3)
+        spacing: dp(8)
         Label:
-            text: 'Ligue :'
-        Spinner:
+            text: 'Ligue'
+            size_hint_x: None
+            width: self.texture_size[0]
+            font_size: '13sp'
+        SpinnerApp:
             id: ligue
             text: 'Générale'
             values: ['Générale']
             on_text: if app.root: app.root.get_screen('classements').choisir_ligue(self.text)
-            text_size: self.width - dp(30), None
-            halign: 'left'
-            valign: 'middle'
-            padding_x: dp(16)
-            background_normal: ''
-            background_color: [0,0,0,0]
-            canvas.after:
-                Color:
-                    rgba: app.element_blanc
-                Triangle:
-                    points:
-                        self.right - dp(30), self.center_y + dp(4), \
-                        self.right - dp(14), self.center_y + dp(4), \
-                        self.right - dp(22), self.center_y - dp(5)
 
     BoxLayout:
         orientation: 'horizontal'
         size_hint_y: None
         height: dp(40)
-        radius: [dp(30)]
         padding: dp(5)
-        canvas.before:
-            Color:
-                rgba: app.element_blanc
-            Line:
-                width: 1.2
-                rectangle: self.x, self.y, self.width, self.height
+        spacing: dp(8)
 
         Label:
-            text: 'Classement :  '
+            text: 'Classement'
             size_hint_x: None
-            width: dp(80)
+            width: self.texture_size[0]
+            font_size: '13sp'
 
         ScrollView:
             do_scroll_x: True

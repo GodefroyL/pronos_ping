@@ -45,19 +45,10 @@
                     input_type: 'mail'
                     on_text_validate: mdp.focus = True
 
-                Spinner:
+                SpinnerApp:
                     id: pays
                     text: 'Choisis ton pays'
                     values: root.noms_pays
-                    size_hint_y: None
-                    height: dp(48)
-                    text_size: self.width - dp(30), None
-                    halign: 'left'
-                    valign: 'middle'
-                    padding_x: dp(16)
-                    background_normal: ''
-                    background_color: app.element_blanc
-                    color: app.texte_base
 
                 ChampApp:
                     id: mdp

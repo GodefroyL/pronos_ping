@@ -9,100 +9,48 @@
     BoxLayout:
         orientation: 'horizontal'
         size_hint_y: None
-        height: dp(40)
-        radius: [dp(10)]
-        canvas.before:
-            Color:
-                rgba: app.element_blanc
-            Line:
-                width: 1.2
-                rectangle: self.x, self.y, self.width, self.height
+        height: self.minimum_height
+        padding: dp(5), dp(3)
+        spacing: dp(8)
         Label:
-            text: 'Championnat :'
-        Spinner:
+            text: 'Championnat'
+            size_hint_x: None
+            width: self.texture_size[0]
+            font_size: '13sp'
+        SpinnerApp:
             id: championnat
             text: 'Chargement...'
             values: []
-            text_size: self.width - dp(30), None
-            halign: 'left'
-            valign: 'middle'
-            padding_x: dp(16)
-            background_normal: ''
-            background_color: [0,0,0,0]
             on_text: if app.root: app.root.get_screen('accueil').choisir_championnat(self.text)
-            canvas.after:
-                Color:
-                    rgba: app.element_blanc
-                Triangle:
-                    points:
-                        self.right - dp(30), self.center_y + dp(4), \
-                        self.right - dp(14), self.center_y + dp(4), \
-                        self.right - dp(22), self.center_y - dp(5)
 
     BoxLayout:
         orientation: 'horizontal'
         size_hint_y: None
-        height: dp(32)
-        radius: [dp(30)]
-        padding: dp(5)
-        canvas.before:
-            Color:
-                rgba: app.element_blanc
-            Line:
-                width: 1.2
-                rectangle: self.x, self.y, self.width, self.height
+        height: self.minimum_height
+        padding: dp(5), dp(3)
+        spacing: dp(8)
         Label:
-            size_hint_x: 0.1
-            text: 'Tour :'
-        Spinner:
-            size_hint_x: 0.5
+            text: 'Tour'
+            size_hint_x: None
+            width: self.texture_size[0]
+            font_size: '13sp'
+        SpinnerApp:
             id: tour
+            size_hint_x: 0.6
             text: 'Tous'
             values: ['Tous', '1/4 finale', '1/2 finale', 'finale']
-            text_size: self.width - dp(30), None
-            halign: 'left'
-            valign: 'middle'
-            padding_x: dp(16)
-            background_normal: ''
-            background_color: [0,0,0,0]
             on_text: if app.root: app.root.get_screen('accueil').maj_donnee()
-            canvas.after:
-                Color:
-                    rgba: app.element_blanc
-                Triangle:
-                    points:
-                        self.right - dp(30), self.center_y + dp(4), \
-                        self.right - dp(14), self.center_y + dp(4), \
-                        self.right - dp(22), self.center_y - dp(5)
-
         Label:
-            size_hint_x: 0.1
-            text: 'Sexe :'
-        Spinner:
-            size_hint_x: 0.3
+            text: 'Sexe'
+            size_hint_x: None
+            width: self.texture_size[0]
+            font_size: '13sp'
+        SpinnerApp:
             id: sexe
+            size_hint_x: 0.4
             text: 'tous'
             values: ['tous', 'f', 'h']
-            text_size: self.width - dp(20), None
-            halign: 'left'
-            valign: 'middle'
-            padding_x: dp(16)
-            background_normal: ''
-            background_color: [0,0,0,0]
             on_text: if app.root: app.root.get_screen('accueil').maj_donnee()
-            canvas.after:
-                Color:
-                    rgba: app.element_blanc
-                Triangle:
-                    points:
-                        self.right - dp(30), self.center_y + dp(4), \
-                        self.right - dp(14), self.center_y + dp(4), \
-                        self.right - dp(22), self.center_y - dp(5)
-
-    Widget:
-        size_hint_y: None
-        height: dp(10)
-    
     MDLabel:
         id: message
         halign: 'center'
