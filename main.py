@@ -18,11 +18,11 @@ from sources.spinners import SpinnerApp
 class App(MDApp):
     name = "pronos_ping"  # nom du dossier privé de l'application (user_data_dir), où est gardée la session
     session = ObjectProperty(None)  # utilisateur connecté (voir sources/session.py), utilisable dans les .kv avec app.session
-    boutons_vert = ColorProperty('#009900')
-    boutons_bleu = ColorProperty("#226699")
-    boutons_rouge = ColorProperty('#B02025')
-    boutons_gris = ColorProperty('#757575')
-    boutons_orange = ColorProperty('#FF8800')
+    vert = ColorProperty('#009900')
+    bleu = ColorProperty("#226699")
+    rouge = ColorProperty('#B02025')
+    gris = ColorProperty('#757575')
+    orange = ColorProperty('#FF8800')
     texte_base = ColorProperty("#FFFFFF")
     element_blanc = ColorProperty('#CCCCCC')
 

@@ -39,21 +39,21 @@
             Button:
                 id: btn_ligues
                 background_normal: ''
-                background_color: app.boutons_rouge if root.name == 'ligues' else app.boutons_gris
+                background_color: app.rouge if root.name == 'ligues' else app.gris
                 color: app.texte_base
                 text: 'Ligue'
                 on_press: app.aller(page='ligues')
             Button:
                 id: btn_accueil
                 background_normal: ''
-                background_color: app.boutons_rouge if root.name == 'accueil' else app.boutons_gris
+                background_color: app.rouge if root.name == 'accueil' else app.gris
                 color: app.texte_base
                 text: 'Accueil'
                 on_press: app.aller(page='accueil')
             Button:
                 id: btn_classements
                 background_normal: ''
-                background_color: app.boutons_rouge if root.name == 'classements' else app.boutons_gris
+                background_color: app.rouge if root.name == 'classements' else app.gris
                 color: app.texte_base
                 text: 'Classements'
                 on_press: app.aller(page='classements')

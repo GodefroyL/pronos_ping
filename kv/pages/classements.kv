@@ -70,17 +70,17 @@
                 BoutonApp:
                     id: btn_general
                     text: 'Général'
-                    couleur: app.boutons_rouge if root.type_classement == 'general' else app.boutons_gris
+                    couleur: app.rouge if root.type_classement == 'general' else app.gris
                     on_release: app.root.get_screen('classements').afficher_classement('general')
                 BoutonApp:
                     id: btn_victoire
                     text: 'vainqueur'
-                    couleur: app.boutons_rouge if root.type_classement == 'victoire' else app.boutons_gris
+                    couleur: app.rouge if root.type_classement == 'victoire' else app.gris
                     on_release: app.root.get_screen('classements').afficher_classement('victoire')
                 BoutonApp:
                     id: btn_score
                     text: 'Score exact'
-                    couleur: app.boutons_rouge if root.type_classement == 'score' else app.boutons_gris
+                    couleur: app.rouge if root.type_classement == 'score' else app.gris
                     on_release: app.root.get_screen('classements').afficher_classement('score')
 
     Widget:

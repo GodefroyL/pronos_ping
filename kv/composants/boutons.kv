@@ -14,7 +14,7 @@
     background_color: 0, 0, 0, 0
     canvas.before:
         Color:
-            rgba: app.boutons_gris if self.disabled else [c * 0.8 for c in self.couleur[:3]] + [self.couleur[3]] if self.state == 'down' else self.couleur
+            rgba: app.gris if self.disabled else [c * 0.8 for c in self.couleur[:3]] + [self.couleur[3]] if self.state == 'down' else self.couleur
         RoundedRectangle:
             pos: self.pos
             size: self.size

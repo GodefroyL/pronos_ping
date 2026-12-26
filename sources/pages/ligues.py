@@ -88,9 +88,9 @@ class Ligues(Base):
             ligne = MDBoxLayout(size_hint_y=None, height=dp(40), spacing=dp(8))
             ligne.add_widget(self._texte(f"{ligue['nom']} ({ligue['nb_membres']})"))
             if not ligue["membre"]:
-                ligne.add_widget(self._bouton("Rejoindre", lambda l=ligue: self.rejoindre_ligue(l), couleur=app.boutons_bleu))
+                ligne.add_widget(self._bouton("Rejoindre", lambda l=ligue: self.rejoindre_ligue(l), couleur=app.bleu))
             elif ligue["nom"] != "Générale":
-                ligne.add_widget(self._bouton("Quitter", lambda l=ligue: self.quitter_ligue(l), couleur=app.boutons_orange))
+                ligne.add_widget(self._bouton("Quitter", lambda l=ligue: self.quitter_ligue(l), couleur=app.orange))
             zone.add_widget(ligne)
 
     # --- Actions ---

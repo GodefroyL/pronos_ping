@@ -70,7 +70,7 @@ class Matchs(MDBoxLayout):
             raise RuntimeError("Aucune application Kivy n'est en cours.")
         for joueur, score, autre in ((1, score_1, score_2), (2, score_2, score_1)):
             if score > autre:
-                self.ids[f'joueur_{joueur}'].md_bg_color = app.boutons_vert
+                self.ids[f'joueur_{joueur}'].md_bg_color = app.vert
                 self.parier_joueur[joueur] = True
 
 
@@ -155,7 +155,7 @@ class Matchs(MDBoxLayout):
                     self.ids.joueur_1.md_bg_color = (0, 0, 0, 0)
                     self.modifier_score_pari(1, '-')
                 else:
-                    self.ids.joueur_1.md_bg_color = app.boutons_vert
+                    self.ids.joueur_1.md_bg_color = app.vert
                     self.ids.score_joueur_1.text = str(self.nombre_de_sets)
                     if self.parier_joueur[2]: self.parier(2)
                 self.maj_bouton()
@@ -165,7 +165,7 @@ class Matchs(MDBoxLayout):
                     self.ids.joueur_2.md_bg_color = (0, 0, 0, 0)
                     self.modifier_score_pari(2, '-')
                 else:
-                    self.ids.joueur_2.md_bg_color = app.boutons_vert
+                    self.ids.joueur_2.md_bg_color = app.vert
                     self.ids.score_joueur_2.text = str(self.nombre_de_sets)
                     if self.parier_joueur[1]: self.parier(1)
 
