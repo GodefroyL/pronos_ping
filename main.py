@@ -24,6 +24,7 @@ class App(MDApp):
     gris = ColorProperty('#757575')
     orange = ColorProperty('#FF8800')
     texte_base = ColorProperty("#FFFFFF")
+    texte_sombre = ColorProperty("#676464")
     element_blanc = ColorProperty('#CCCCCC')
 
 

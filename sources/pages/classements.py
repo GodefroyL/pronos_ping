@@ -4,7 +4,7 @@ import json
 from functools import lru_cache
 
 from kivy.app import App
-from kivy.properties import ListProperty, ObjectProperty, StringProperty
+from kivy.properties import ListProperty, ObjectProperty, StringProperty, ColorProperty
 from kivymd.uix.boxlayout import MDBoxLayout
 from kivymd.uix.label import MDLabel
 
@@ -24,12 +24,25 @@ def charger_drapeaux() -> dict:
 
 
 class LigneClassement(MDBoxLayout):
+    couleur_or = ColorProperty("#D4AF37")
+    couleur_argent = ColorProperty("#C0C0C0")
+    couleur_bronze = ColorProperty('#CD7F32')
+
     def __init__(self, rang: int, pseudo: str, pays: str, score: int, **kwargs) -> None:
         super().__init__(**kwargs)
+        app = App.get_running_app()
+        if app is None:
+            raise RuntimeError("Aucune application Kivy n'est en cours.")
         self.ids.rang.text = str(rang)
-        if rang==1: self.ids.rang.md_bg_color = [0.831,0.686,0.216,1]
-        if rang==2: self.ids.rang.md_bg_color = [0.753,0.753,0.753,1]
-        if rang==3: self.ids.rang.md_bg_color = [0.804,0.498,0.196,1]
+        if rang == 1:
+            self.ids.rang.md_bg_color = self.couleur_or
+        elif rang == 2:
+            self.ids.rang.md_bg_color = self.couleur_argent
+        elif rang == 3:
+            self.ids.rang.md_bg_color = self.couleur_bronze
+        if rang in [1,2,3]:
+            self.ids.rang.text_color = app.texte_sombre
+
         self.ids.pseudo.text = str(pseudo)
         fichier = charger_drapeaux().get(pays)
         self.ids.drapeau.source = f'{DOSSIER_DRAPEAUX}/{fichier}' if fichier else DRAPEAU_INCONNU
