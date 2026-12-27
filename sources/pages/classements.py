@@ -11,7 +11,9 @@ from kivymd.uix.label import MDLabel
 from sources import api
 from sources.base import Base
 from sources.donnees import construire_classement
+from sources.synchro import charger
 
+DUREE = 5 * 60  # secondes avant de redemander les données à l'API
 DOSSIER_DRAPEAUX = 'images/drapeaux'
 DRAPEAU_INCONNU = f'{DOSSIER_DRAPEAUX}/inconnu.jpg'
 
@@ -67,18 +69,13 @@ class Classements(Base):
     ligue_choisie = StringProperty('Générale')
 
     def on_enter(self) -> None:
-        """Recharge les points depuis l'API à chaque arrivée sur la page."""
-        api.lire('utilisateurs', self.reception, self.echec)
-
+        """Affiche la copie locale, actualisée par l'API si elle a plus de 5 minutes."""
         session = App.get_running_app().session  # type: ignore
         if not session.connecte:
             self.reception_ligues([])
-            return
-        api.avec_token(
-            session,
-            lambda token: api.lire('ligues', self.reception_ligues, self.echec, token=token),
-            self.echec,
-        )
+        charger('utilisateurs', DUREE, self.reception, self.echec)
+        if session.connecte:
+            charger('ligues', DUREE, self.reception_ligues, self.echec, prive=True)
 
     def reception_ligues(self, resultat) -> None:
         self.ligues = resultat
@@ -99,6 +96,8 @@ class Classements(Base):
         self.afficher_classement()
 
     def echec(self, message: str, statut: int | None) -> None:
+        if self.utilisateurs:  # la copie locale reste affichée
+            return
         conteneur = self.contenu_classements.ids.conteneur_classement
         conteneur.clear_widgets()
         conteneur.add_widget(MDLabel(text=message, halign='center', adaptive_height=True))

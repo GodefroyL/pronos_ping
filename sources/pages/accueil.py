@@ -1,4 +1,8 @@
-"""Page d'accueil : évènements, matchs et pronos, lus et enregistrés via l'API."""
+"""Page d'accueil : évènements, matchs et pronos.
+
+Affichés depuis la base locale puis actualisés par l'API. Un prono complet est
+noté sur l'appareil, puis envoyé (voir sources/synchro.py).
+"""
 
 import datetime
 
@@ -10,9 +14,20 @@ from kivymd.uix.label import MDLabel
 from sources import api
 from sources.base import Base
 from sources.matchs import Matchs
+from sources.synchro import charger, compte_courant
 
 SETS_GAGNANTS = 4
 DELAI_ENREGISTREMENT = 1  # secondes sans modification avant l'envoi d'un prono
+
+# durées avant de redemander les données à l'API (secondes)
+DUREE_EVENEMENTS = 24 * 3600
+DUREE_MATCHS_EN_COURS = 5 * 60
+DUREE_MATCHS = 24 * 3600
+DUREE_PRONOS = 60
+
+
+def passe(date_iso: str | None) -> bool:
+    return bool(date_iso) and datetime.datetime.fromisoformat(date_iso) <= datetime.datetime.now(datetime.timezone.utc)
 
 
 class Accueil(Base):
@@ -23,26 +38,28 @@ class Accueil(Base):
         self.id_evenement = None
         self.liste_matchs = []
         self.pronos = {}         # id_match -> prono enregistré sur le serveur
-        self.saisies = {}        # id_match -> (score_1, score_2) pas encore confirmé
-        self.envois = {}         # id_match -> envoi programmé
-        self.file_envoi = {}     # id_match -> prono prêt à partir
-        self.envoi_en_cours = False
-        self.compte = None       # pseudo auquel appartiennent les saisies
+        self.saisies = {}        # id_match -> (score_1, score_2) pas encore complet
+        self.envoi = None        # envoi programmé
+        self.compte = None       # compte auquel appartiennent les saisies
         self.widgets_matchs = {}
         self.pronos_charges = False
+        self.alerte = ""         # prono refusé ou modifié ailleurs, à garder à l'écran
+        self.affichage = None    # ce qui est à l'écran, pour ne redessiner qu'en cas de changement
         super().__init__(**kwargs)
+        App.get_running_app().file_pronos.bind(on_prono=self.retour_envoi)  # type: ignore
 
     def on_enter(self, *args):
         self.pronos, self.pronos_charges = {}, False
-        pseudo = App.get_running_app().session.pseudo  # type: ignore
-        if pseudo != self.compte:  # autre compte : on oublie les saisies du précédent
-            for envoi in self.envois.values():
-                envoi.cancel()
-            self.saisies, self.envois, self.file_envoi = {}, {}, {}
-            self.compte = pseudo
+        compte = compte_courant()
+        if compte != self.compte:  # autre compte : on oublie les saisies du précédent
+            self.saisies = {}
+            self.compte = compte
+        self.alerte = ""
         self.message("")
-        api.lire("evenements", self.reception_evenements, self.echec)
+        charger("evenements", DUREE_EVENEMENTS, self.reception_evenements, self.echec)
         self.charger_pronos()
+        self.maj_donnee()
+        App.get_running_app().file_pronos.envoyer()  # type: ignore
 
     # --- Chargement ---
 
@@ -85,7 +102,15 @@ class Accueil(Base):
                 self.liste_matchs = matchs
                 self.maj_donnee()
 
-        api.lire(f"matchs?id_evenement={identifiant}", recus, self.echec)
+        def duree(matchs):
+            jour = datetime.date.today().isoformat()
+            en_cours = evenement["date_debut"] <= jour <= evenement["date_fin"]
+            # un match commencé sans résultat final est à surveiller
+            attendu = any(passe(m.get("date_heure_debut")) and m["resultat"].get("etat") != "fini"
+                          for m in matchs)
+            return DUREE_MATCHS_EN_COURS if en_cours or attendu else DUREE_MATCHS
+
+        charger(f"matchs?id_evenement={identifiant}", duree, recus, self.echec)
 
     def charger_pronos(self):
         session = App.get_running_app().session  # type: ignore
@@ -93,16 +118,26 @@ class Accueil(Base):
             self.message("Connecte-toi pour pronostiquer.")
             return
 
-        self.message("Chargement ...")
         def recus(pronos):
             self.pronos = {p["id_match"]: p for p in pronos}
             self.pronos_charges = True
-            self.message("")
+            self.message(self.alerte)
             self.maj_donnee()
 
-        api.avec_token(session, lambda token: api.lire("pronos", recus, self.echec, token=token), self.echec)
+        def echec(message, statut):
+            # sans réseau, on peut quand même noter un prono
+            if statut is None:
+                self.pronos_charges = True
+                self.maj_donnee()
+            self.echec(message, statut)
+
+        if not App.get_running_app().cache.lire("pronos", self.compte):  # type: ignore
+            self.message("Chargement ...")
+        charger("pronos", DUREE_PRONOS, recus, echec, prive=True)
 
     def echec(self, message: str, statut: int | None):
+        if statut is None:
+            message = "Hors connexion : dernières données enregistrées sur l'appareil."
         self.message(message)
 
     def message(self, texte: str):
@@ -111,33 +146,51 @@ class Accueil(Base):
     # --- Affichage ---
 
     def maj_donnee(self, *args):
-        """Réaffiche les matchs chargés selon le tour et le sexe choisis."""
+        """Réaffiche les matchs chargés selon le tour et le sexe choisis, s'ils ont changé."""
         ids = self.contenu_accueil.ids
         tour, sexe = ids.tour.text, ids.sexe.text
-        ids.matchs.clear_widgets()
-        self.widgets_matchs = {}
         matchs = [m for m in self.liste_matchs
                   if (tour == "Tous" or m["tour"] == tour)
                   and (sexe == "tous" or m["sexe"] == sexe)]
+        attentes = App.get_running_app().cache.attentes(compte_courant())  # type: ignore
+        fermes = [passe(m.get("fermeture_pronos")) for m in matchs]
+        affichage = repr((matchs, fermes, self.pronos, attentes, self.saisies, self.pronos_charges))
+        if affichage == self.affichage:
+            return
+        self.affichage = affichage
+
+        ids.matchs.clear_widgets()
+        self.widgets_matchs = {}
         if not matchs:
             ids.matchs.add_widget(MDLabel(
                 text="Aucun match", halign="center", adaptive_height=True,
                 theme_text_color="Custom", text_color=App.get_running_app().texte_base))  # type: ignore
-        for match in matchs:
+        for match, ferme in zip(matchs, fermes):
             id_match = match["id_match"]
             prono = self.pronos.get(id_match)
+            attente = attentes.get(id_match)
             enregistre = (prono["score_joueur_1"], prono["score_joueur_2"]) if prono else None
+            if attente and attente["refus"] is None:
+                enregistre = (attente["score_1"], attente["score_2"])
+            resultat = match["resultat"]
+            if resultat.get("etat") == "prevu" and passe(match.get("date_heure_debut")):
+                resultat = {**resultat, "etat": "en cours"}  # la copie locale a vieilli
             widget = Matchs(
                 joueur_1=match["joueur_1"].get("nom") or "?",
                 joueur_2=match["joueur_2"].get("nom") or "?",
                 pays_1=match["joueur_1"].get("pays"),
                 pays_2=match["joueur_2"].get("pays"),
                 nombre_de_sets=SETS_GAGNANTS,
-                resultat=match["resultat"],
+                resultat=resultat,
                 prono=self.saisies.get(id_match, enregistre),
-                modifiable=self.pronos_charges and match.get("pronos_ouverts", True),
+                modifiable=(self.pronos_charges and bool(self.compte) and not ferme
+                            and match.get("pronos_ouverts", True)),
                 on_prono=lambda s1, s2, i=id_match: self.saisir_prono(i, s1, s2))
             self.afficher_note(widget, prono)
+            if id_match in self.saisies:
+                widget.statut("à finir")
+            elif attente:
+                widget.statut("refusé" if attente["refus"] else "en attente")
             self.widgets_matchs[id_match] = widget
             ids.matchs.add_widget(widget)
 
@@ -153,50 +206,45 @@ class Accueil(Base):
     # --- Enregistrement ---
 
     def saisir_prono(self, id_match: int, score_1: int, score_2: int):
-        """Appelé à chaque modification ; envoie le prono quand la saisie se stabilise."""
-        self.saisies[id_match] = (score_1, score_2)
-        if id_match in self.envois:
-            self.envois.pop(id_match).cancel()
-        self.file_envoi.pop(id_match, None)
-        complet = max(score_1, score_2) == SETS_GAGNANTS and score_1 != score_2
-        self._statut(id_match, "..." if complet else "à finir")
-        if complet:
-            self.envois[id_match] = Clock.schedule_once(
-                lambda dt: self.mettre_en_file(id_match, score_1, score_2), DELAI_ENREGISTREMENT)
+        """Appelé à chaque modification : note le prono complet, envoyé quand la saisie se stabilise."""
+        if self.envoi:
+            self.envoi.cancel()
+        cache = App.get_running_app().cache  # type: ignore
+        file = App.get_running_app().file_pronos  # type: ignore
+        if max(score_1, score_2) == SETS_GAGNANTS and score_1 != score_2:
+            self.saisies.pop(id_match, None)
+            prono = self.pronos.get(id_match)
+            base = (prono["score_joueur_1"], prono["score_joueur_2"]) if prono else None
+            cache.noter(self.compte, id_match, score_1, score_2, base)
+            self._statut(id_match, "...")
+        else:
+            self.saisies[id_match] = (score_1, score_2)
+            cache.retirer(self.compte, id_match)
+            self._statut(id_match, "à finir")
+        self.envoi = Clock.schedule_once(file.envoyer, DELAI_ENREGISTREMENT)
 
-    def mettre_en_file(self, id_match: int, score_1: int, score_2: int):
-        self.envois.pop(id_match, None)
-        self.file_envoi[id_match] = (score_1, score_2)
-        self.envoyer_suivant()
-
-    def envoyer_suivant(self):
-        """Un seul envoi à la fois : SQLite refuse les écritures simultanées."""
-        if self.envoi_en_cours or not self.file_envoi:
+    def retour_envoi(self, file, id_match: int | None, etat: str, message: str):
+        """Réponse à un envoi (voir FilePronos)."""
+        if not self.contenu_accueil:
             return
-        id_match = next(iter(self.file_envoi))
-        score_1, score_2 = self.file_envoi.pop(id_match)
-        session = App.get_running_app().session  # type: ignore
-        self.envoi_en_cours = True
-
-        def enregistre(pronos):
-            self.envoi_en_cours = False
-            self.pronos.update({p["id_match"]: p for p in pronos})
-            if self.saisies.get(id_match) == (score_1, score_2):
-                del self.saisies[id_match]
-                self._statut(id_match, "validé")
-                self.message("")
-            self.envoyer_suivant()
-
-        def refuse(message, statut):
-            self.envoi_en_cours = False
-            self._statut(id_match, "erreur")
+        sauvegarde = App.get_running_app().cache.lire("pronos", compte_courant())  # type: ignore
+        if sauvegarde:
+            self.pronos = {p["id_match"]: p for p in sauvegarde[0]}
+        if etat == "attente":
             self.message(message)
-            self.envoyer_suivant()
-
-        corps = {"id_match": id_match, "score_joueur_1": score_1, "score_joueur_2": score_2}
-        api.avec_token(
-            session, lambda token: api.appeler("pronos", corps, enregistre, refuse, token=token),
-            refuse)
+            for ligne in App.get_running_app().cache.a_envoyer(compte_courant()):  # type: ignore
+                self._statut(ligne["id_match"], "en attente")
+        elif etat == "valide":
+            self.message(self.alerte)
+            self._statut(id_match, "validé")  # type: ignore
+        else:  # refusé ou modifié ailleurs : on réaffiche ce que le serveur a gardé
+            self.alerte = message
+            self.message(message)
+            self.affichage = None
+            self.maj_donnee()
+            if etat == "refuse":  # la copie des matchs est sans doute en retard : on la redemande
+                App.get_running_app().cache.perimer(f"matchs?id_evenement={self.id_evenement}")  # type: ignore
+                self.choisir_championnat(self.contenu_accueil.ids.championnat.text)
 
     def _statut(self, id_match: int, texte: str):
         if id_match in self.widgets_matchs:

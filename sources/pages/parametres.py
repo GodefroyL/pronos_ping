@@ -10,6 +10,7 @@ from kivymd.uix.boxlayout import MDBoxLayout
 from sources import api
 from sources.base import Base
 from sources.pages.connexion_inscription import FORMAT_MAIL, nom_pays, sans_accent
+from sources.synchro import charger
 
 
 class ParametresContenu(MDBoxLayout):
@@ -39,7 +40,7 @@ class Parametres(Base):
         self.afficher_compte(session.utilisateur)  # valeurs connues, avant la réponse de l'API
         self.contenu_parametres.ids.mes_ligues.text = "Mes ligues : ..."
         self._appel("utilisateur", self.reception_compte, self.echec)
-        self._appel("ligues", self.reception_ligues, self.echec)
+        charger("ligues", 0, self.reception_ligues, self.echec, prive=True)
 
     # --- Appels à l'API ---
 
@@ -116,6 +117,7 @@ class Parametres(Base):
 
         def enregistre(utilisateur):
             ids.bouton_enregistrer.disabled = False
+            App.get_running_app().cache.perimer("utilisateurs")  # type: ignore  # pseudo, pays
             self.reception_compte(utilisateur)
             self.message("Modifications enregistrées.")
 

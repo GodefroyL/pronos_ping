@@ -3,6 +3,7 @@ from kivy.uix.actionbar import ColorProperty
 import os
 
 from kivymd.app import MDApp
+from kivy.clock import Clock
 from kivy.lang import Builder
 from kivy.core.window import Window
 from kivy.properties import ObjectProperty
@@ -10,6 +11,8 @@ from kivy.uix.screenmanager import ScreenManager, FadeTransition
 
 from sources.pages import *
 from sources.session import Session
+from sources.cache import Cache
+from sources.synchro import FilePronos
 from sources.boutons import BoutonApp
 from sources.champs import ChampApp
 from sources.spinners import SpinnerApp
@@ -31,6 +34,10 @@ class App(MDApp):
     def build(self):
         self.titre = "Pronos Ping"
         self.session = Session(os.path.join(self.user_data_dir, "session.json"))
+    # Base locale et pronos en attente d'envoi (avant les pages, qui s'en servent)
+        self.cache = Cache(os.path.join(self.user_data_dir, "cache.sqlite3"))
+        self.file_pronos = FilePronos()
+        self.session.bind(connecte=self.changement_de_session)
     # Liste des pages de par lesquelles l'utilisateur est passé pour pouvoir revenir en arrière
         self.historique = []
 
@@ -68,6 +75,21 @@ class App(MDApp):
             sm.current = 'connexion'
 
         return sm
+
+    def changement_de_session(self, session, connecte: bool):
+        if connecte:  # après l'affichage en cours : la session est alors complète
+            Clock.schedule_once(self.file_pronos.envoyer)
+        else:
+            self.cache.oublier_comptes()
+
+    def on_start(self):
+        self.file_pronos.envoyer()
+
+    def on_pause(self):
+        return True  # nécessaire sur Android pour recevoir on_resume
+
+    def on_resume(self):
+        self.file_pronos.envoyer()
 
     def aller(self, page: str):
         if self.root:

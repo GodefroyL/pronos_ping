@@ -9,6 +9,10 @@ from kivymd.uix.label import MDLabel
 from sources import api
 from sources.base import Base
 from sources.boutons import BoutonApp
+from sources.synchro import charger
+
+
+DUREE = 5 * 60  # secondes avant de redemander les ligues à l'API
 
 
 class LiguesContenu(MDBoxLayout):
@@ -23,28 +27,30 @@ class Ligues(Base):
     def on_enter(self, *args):
         self.liste_ligues = []
         self.message("")
+        self.contenu_ligues.ids.liste_ligues_utilisateur.clear_widgets()
+        self.contenu_ligues.ids.zone_liste_ligues.clear_widgets()
         if not App.get_running_app().session.connecte:  # type: ignore
-            self.contenu_ligues.ids.liste_ligues_utilisateur.clear_widgets()
-            self.contenu_ligues.ids.zone_liste_ligues.clear_widgets()
             self.message("Connecte-toi pour voir les ligues.")
             return
         self.recharger()
 
     # --- Appels à l'API ---
 
-    def _appel(self, chemin: str, on_succes, corps: dict | None = None):
-        """GET si corps est None, POST sinon, avec un token à jour."""
+    def _appel(self, chemin: str, on_succes, corps: dict):
+        """POST avec un token à jour : ces actions demandent une connexion."""
         def envoyer(token):
-            if corps is None:
-                api.lire(chemin, on_succes, self.echec, token=token)
-            else:
-                api.appeler(chemin, corps, on_succes, self.echec, token=token)
+            api.appeler(chemin, corps, on_succes, self.echec, token=token)
 
         api.avec_token(App.get_running_app().session, envoyer, self.echec)  # type: ignore
 
     def recharger(self):
-        self._appel("ligues", self.afficher_ligues_utilisateur)
-        self._appel("ligues/toutes", self.reception_ligues)
+        charger("ligues", DUREE, self.afficher_ligues_utilisateur, self.echec, prive=True)
+        charger("ligues/toutes", DUREE, self.reception_ligues, self.echec, prive=True)
+
+    def actualiser(self):
+        """Après une modification : redemande les ligues à l'API."""
+        App.get_running_app().cache.perimer("ligues", "ligues/toutes")  # type: ignore
+        self.recharger()
 
     def echec(self, message: str, statut: int | None):
         self.contenu_ligues.ids.bouton_valider.disabled = False
@@ -116,7 +122,7 @@ class Ligues(Base):
             self.contenu_ligues.ids.nom_ligue.text = ""
             self.contenu_ligues.creation_visible = False
             self.message(f"Ligue « {ligue['nom']} » créée.")
-            self.recharger()
+            self.actualiser()
 
         self._appel("ligues", cree, corps={"nom": nom})
 
@@ -129,7 +135,7 @@ class Ligues(Base):
     def _modifier_adhesion(self, ligue: dict, action: str, confirmation: str):
         def fait(_resultat):
             self.message(confirmation)
-            self.recharger()
+            self.actualiser()
 
         self._appel(f"ligues/{ligue['id_ligue']}/{action}", fait, corps={})
 
