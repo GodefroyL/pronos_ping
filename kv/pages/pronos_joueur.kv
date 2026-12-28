@@ -18,6 +18,51 @@
         Label:
             id: titre
             font_size: '13sp'
+    BoxLayout:
+        orientation: 'horizontal'
+        size_hint_y: None
+        height: self.minimum_height
+        padding: dp(5), dp(3)
+        spacing: dp(8)
+        Label:
+            text: 'Championnat'
+            size_hint_x: None
+            width: self.texture_size[0]
+            font_size: '13sp'
+        SpinnerApp:
+            id: championnat
+            text: ''
+            values: []
+            on_text: if app.root: app.root.get_screen('pronos_joueur').choisir_championnat()
+
+    BoxLayout:
+        orientation: 'horizontal'
+        size_hint_y: None
+        height: self.minimum_height
+        padding: dp(5), dp(3)
+        spacing: dp(8)
+        Label:
+            text: 'Tour'
+            size_hint_x: None
+            width: self.texture_size[0]
+            font_size: '13sp'
+        SpinnerApp:
+            id: tour
+            size_hint_x: 0.6
+            text: 'Tous'
+            values: ['Tous', '1/4 finale', '1/2 finale', 'finale']
+            on_text: if app.root: app.root.get_screen('pronos_joueur').filtrer()
+        Label:
+            text: 'Sexe'
+            size_hint_x: None
+            width: self.texture_size[0]
+            font_size: '13sp'
+        SpinnerApp:
+            id: sexe
+            size_hint_x: 0.4
+            text: 'tous'
+            values: ['tous', 'f', 'h']
+            on_text: if app.root: app.root.get_screen('pronos_joueur').filtrer()
     MDLabel:
         id: message
         halign: 'center'
