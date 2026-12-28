@@ -2,6 +2,7 @@ import json
 
 from kivy.app import App
 from kivy.factory import Factory
+from kivy.metrics import dp
 from kivy.properties import ColorProperty, StringProperty
 from kivy.uix.behaviors import ButtonBehavior
 from kivymd.uix.anchorlayout import MDAnchorLayout
@@ -43,7 +44,8 @@ Factory.register("PlayerButton", cls=PlayerButton)
 
 class Matchs(MDBoxLayout):
     def __init__(self, joueur_1, joueur_2, pays_1, pays_2, nombre_de_sets, resultat,
-                 prono=None, modifiable=True, on_prono=None):
+                 prono=None, modifiable=True, on_prono=None,
+                 lecture_seule=False):
         super().__init__()
         self.joueur_1 = joueur_1
         self.joueur_2 = joueur_2
@@ -53,12 +55,22 @@ class Matchs(MDBoxLayout):
         self.fonction_parier = False
         self.nombre_de_sets = nombre_de_sets
         self.resultat = resultat
-        self.pari_possible = modifiable and self.resultat.get('etat') == 'prevu'
+        self.pari_possible = modifiable and not lecture_seule and self.resultat.get('etat') == 'prevu'
         self.on_prono = None  # branché après la restauration, pour ne pas renvoyer le prono
         self.charger_match()
         if prono: self.restaurer_prono(*prono)
         self.maj_bouton()
+        if lecture_seule: self.retirer_boutons()
         self.on_prono = on_prono
+
+
+    def retirer_boutons(self):
+        """Enlève les boutons + et - : seul le score parié reste affiché."""
+        for joueur in (1, 2):
+            boite = self.ids[f'score_joueur_{joueur}'].parent.parent
+            for nom in (f'moins_joueur_{joueur}', f'plus_joueur_{joueur}'):
+                boite.remove_widget(self.ids[nom])
+            boite.width = dp(40)
 
 
     def restaurer_prono(self, score_1: int, score_2: int):
@@ -86,8 +98,8 @@ class Matchs(MDBoxLayout):
     def charger_match(self):
         self.ids.nom_joueur_1.text = self.joueur_1
         self.ids.nom_joueur_2.text = self.joueur_2
-        self.ids.resultat_joueur_1.text = str(self.resultat.get('1'))
-        self.ids.resultat_joueur_2.text = str(self.resultat.get('2'))
+        self.ids.resultat_joueur_1.text = str(self.resultat.get('1') if self.resultat.get('1') is not None else '')
+        self.ids.resultat_joueur_2.text = str(self.resultat.get('2') if self.resultat.get('2') is not None else '')
         self.ids.drapeau_joueur_1.source = self.charger_drapeau(self.pays_1)
         self.ids.drapeau_joueur_2.source = self.charger_drapeau(self.pays_2)
         self.ids.photo_joueur_1.source = self.charger_photo(self.joueur_1)

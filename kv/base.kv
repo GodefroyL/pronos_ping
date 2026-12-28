@@ -53,7 +53,7 @@
             Button:
                 id: btn_classements
                 background_normal: ''
-                background_color: app.rouge if root.name == 'classements' else app.gris
+                background_color: app.rouge if root.name in ('classements', 'pronos_joueur') else app.gris
                 color: app.texte_base
                 text: 'Classements'
                 on_press: app.aller(page='classements')

@@ -56,6 +56,7 @@ class App(MDApp):
         Builder.load_file("kv/pages/inscription.kv")
         Builder.load_file("kv/pages/accueil.kv")
         Builder.load_file("kv/pages/classements.kv")
+        Builder.load_file("kv/pages/pronos_joueur.kv")
         Builder.load_file("kv/pages/ligues.kv")
         Builder.load_file("kv/pages/parametres.kv")
         Builder.load_file("kv/pages/regles.kv")
@@ -67,6 +68,7 @@ class App(MDApp):
         sm.add_widget(Inscription(name='inscription'))
         sm.add_widget(Ligues(name='ligues'))
         sm.add_widget(Classements(name='classements'))
+        sm.add_widget(PronosJoueur(name='pronos_joueur'))
         sm.add_widget(Parametres(name='parametres'))
         sm.add_widget(Regles(name='regles'))
 

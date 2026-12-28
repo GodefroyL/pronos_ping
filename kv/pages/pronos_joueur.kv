@@ -1,0 +1,34 @@
+#:import Factory kivy.factory.Factory
+<PronosJoueur>:
+    name: 'pronos_joueur'
+    on_kv_post: self.contenu_pronos = Factory.PronosJoueurContenu(); self.ids.contenu.add_widget(self.contenu_pronos)
+
+<PronosJoueurContenu@MDBoxLayout>:
+    orientation: 'vertical'
+    spacing: dp(8)
+    BoxLayout:
+        orientation: 'horizontal'
+        size_hint_y: None
+        height: dp(40)
+        padding: dp(5)
+        spacing: dp(8)
+        BoutonApp:
+            text: 'Retour'
+            on_release: app.retour()
+        Label:
+            id: titre
+            font_size: '13sp'
+    MDLabel:
+        id: message
+        halign: 'center'
+        theme_text_color: 'Custom'
+        text_color: app.texte_base
+        adaptive_height: True
+    ScrollView:
+        do_scroll_x: False
+        do_scroll_y: True
+
+        MDBoxLayout:
+            id: matchs
+            orientation: 'vertical'
+            adaptive_height: True

@@ -5,6 +5,7 @@ from functools import lru_cache
 
 from kivy.app import App
 from kivy.properties import ListProperty, ObjectProperty, StringProperty, ColorProperty
+from kivy.uix.behaviors import ButtonBehavior
 from kivymd.uix.boxlayout import MDBoxLayout
 from kivymd.uix.label import MDLabel
 
@@ -25,13 +26,15 @@ def charger_drapeaux() -> dict:
         return json.load(f)
 
 
-class LigneClassement(MDBoxLayout):
+class LigneClassement(ButtonBehavior, MDBoxLayout):
     couleur_or = ColorProperty("#D4AF37")
     couleur_argent = ColorProperty("#C0C0C0")
     couleur_bronze = ColorProperty('#CD7F32')
 
-    def __init__(self, rang: int, pseudo: str, pays: str, score: int, **kwargs) -> None:
+    def __init__(self, rang: int, pseudo: str, pays: str, score: int, id_utilisateur: int, **kwargs) -> None:
         super().__init__(**kwargs)
+        self.id_utilisateur = id_utilisateur
+        self.pseudo = str(pseudo)
         app = App.get_running_app()
         if app is None:
             raise RuntimeError("Aucune application Kivy n'est en cours.")
@@ -116,5 +119,12 @@ class Classements(Base):
             ids_ligue = next((l['utilisateurs'] for l in self.ligues
                               if l['nom'] == self.ligue_choisie), [])
         classement = construire_classement(self.utilisateurs, self.type_classement, ids_ligue)
-        for rang, (pseudo, pays, points) in enumerate(classement, start=1):
-            conteneur.add_widget(LigneClassement(rang, pseudo, pays, points))
+        for rang, (pseudo, pays, points, id_utilisateur) in enumerate(classement, start=1):
+            ligne = LigneClassement(rang, pseudo, pays, points, id_utilisateur)
+            ligne.bind(on_release=self.ouvrir_pronos)
+            conteneur.add_widget(ligne)
+
+    def ouvrir_pronos(self, ligne: LigneClassement) -> None:
+        app = App.get_running_app()
+        app.root.get_screen('pronos_joueur').choisir(ligne.id_utilisateur, ligne.pseudo)  # type: ignore
+        app.aller(page='pronos_joueur')  # type: ignore

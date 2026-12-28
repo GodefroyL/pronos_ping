@@ -38,14 +38,14 @@ def points_utilisateur(utilisateur: dict, type_classement: str = "general") -> i
 
 def construire_classement(utilisateurs: list, type_classement: str = "general", ids_ligue=None) -> list:
     """
-    Construit le classement trié du meilleur au moins bon : liste de (pseudo, pays, points).
+    Construit le classement trié du meilleur au moins bon : liste de (pseudo, pays, points, id_utilisateur).
 
     utilisateurs: réponse de l'API contenant id_utilisateur, pseudo, pays et les points.
     type_classement: 'general', 'victoire' ou 'score'.
     ids_ligue: identifiants des membres d'une ligue, ou None pour tous les utilisateurs.
     """
     classement = [
-        (u.get('pseudo'), u.get('pays'), points_utilisateur(u, type_classement))
+        (u.get('pseudo'), u.get('pays'), points_utilisateur(u, type_classement), u.get('id_utilisateur'))
         for u in utilisateurs
         if ids_ligue is None or u.get('id_utilisateur') in ids_ligue
     ]
