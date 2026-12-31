@@ -36,6 +36,17 @@ def points_utilisateur(utilisateur: dict, type_classement: str = "general") -> i
             return 0
 
 
+def appliquer_points_ligue(utilisateurs: list, points: list | None) -> list:
+    """Remplace les points de la saison par ceux de la ligue (champ « points » de /ligues).
+
+    points: None (ancienne copie locale) laisse les utilisateurs inchangés.
+    """
+    if points is None:
+        return utilisateurs
+    par_id = {p['id_utilisateur']: p for p in points}
+    return [{**u, **par_id.get(u.get('id_utilisateur'), {})} for u in utilisateurs]
+
+
 def construire_classement(utilisateurs: list, type_classement: str = "general", ids_ligue=None) -> list:
     """
     Construit le classement trié du meilleur au moins bon : liste de (pseudo, pays, points, id_utilisateur).

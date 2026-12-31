@@ -11,7 +11,7 @@ from kivymd.uix.label import MDLabel
 
 from sources import api
 from sources.base import Base
-from sources.donnees import construire_classement
+from sources.donnees import appliquer_points_ligue, construire_classement
 from sources.synchro import charger
 
 DUREE = 5 * 60  # secondes avant de redemander les données à l'API
@@ -114,11 +114,13 @@ class Classements(Base):
         conteneur = self.contenu_classements.ids.conteneur_classement
         conteneur.clear_widgets()
 
+        utilisateurs = self.utilisateurs
         ids_ligue = None  # ligue générale : tous les utilisateurs
         if self.ligue_choisie != 'Générale':
-            ids_ligue = next((l['utilisateurs'] for l in self.ligues
-                              if l['nom'] == self.ligue_choisie), [])
-        classement = construire_classement(self.utilisateurs, self.type_classement, ids_ligue)
+            ligue = next((l for l in self.ligues if l['nom'] == self.ligue_choisie), {})
+            ids_ligue = ligue.get('utilisateurs', [])
+            utilisateurs = appliquer_points_ligue(utilisateurs, ligue.get('points'))
+        classement = construire_classement(utilisateurs, self.type_classement, ids_ligue)
         for rang, (pseudo, pays, points, id_utilisateur) in enumerate(classement, start=1):
             ligne = LigneClassement(rang, pseudo, pays, points, id_utilisateur)
             ligne.bind(on_release=self.ouvrir_pronos)
